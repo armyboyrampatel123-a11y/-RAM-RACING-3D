@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111d">
+<title>RAM RACING 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;font-family:Arial,sans-serif;color:#fff}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:16px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #000}
+.brand{font-weight:900;letter-spacing:2px;font-size:clamp(18px,4vw,28px)}.stats{text-align:right;font-weight:700;line-height:1.7}
+#hint{position:fixed;top:82px;left:50%;transform:translateX(-50%);font-size:12px;color:#d8e6f4;background:#07111dcc;padding:8px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
+#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
+.pad{display:flex;gap:12px}.ctrl{pointer-events:auto;width:66px;height:66px;border:1px solid #ffffff70;border-radius:18px;background:#102438bb;color:white;font-size:25px;font-weight:bold;touch-action:none;user-select:none;backdrop-filter:blur(8px)}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07111dcc,#07111d88);z-index:3}
+.panel{text-align:center;padding:28px;border:1px solid #ffffff30;border-radius:22px;background:#0a1a2beF;max-width:90vw}
+.panel h1{font-size:clamp(30px,8vw,54px);margin:0 0 8px;letter-spacing:3px}.panel p{color:#b9c9d8;line-height:1.5}
+#startBtn{border:0;border-radius:12px;padding:14px 28px;background:#ff5b24;color:white;font-size:17px;font-weight:900}
+.small{font-size:11px;color:#8fa5ba}
+</style>
+</head>
+<body>
+<div id="hud"><div class="brand">RAM RACING <span style="color:#ff642e">3D</span></div><div class="stats">SPEED <span id="speed">0</span> KM/H<br>DISTANCE <span id="distance">0</span> M</div></div>
+<div id="hint">W / ↑ accelerate · S / ↓ brake · A D / ← → steer</div>
+<div id="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowRight">▶</button></div><div class="pad"><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowUp">▲</button></div></div>
+<div id="start"><div class="panel"><h1>RAM RACING <span style="color:#ff642e">3D</span></h1><p>Drive through the open road. Your race starts here.</p><button id="startBtn">START ENGINE</button><p class="small">Prototype 0.1 · Browser 3D demo</p></div></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b8d8);scene.fog=new THREE.Fog(0x87b8d8,70,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);camera.position.set(0,5,11);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x52616a,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-25,40,20);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const road=new THREE.Mesh(new THREE.PlaneGeometry(18,500),mat(0x252b32));road.rotation.x=-Math.PI/2;road.position.z=-180;road.receiveShadow=true;scene.add(road);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x527b43));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.position.z=-180;scene.add(ground);
+for(let x of [-5.8,5.8]){const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,500),mat(0xffffff));line.position.set(x,.025,-180);scene.add(line)}
+const dashes=[];for(let z=15;z>-480;z-=12){const d=new THREE.Mesh(new THREE.BoxGeometry(.22,.03,5),mat(0xf7e9c2));d.position.set(0,.04,z);scene.add(d);dashes.push(d)}
+const car=new THREE.Group();scene.add(car);
+const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,3.5),mat(0xd92720,.35));body.position.y=.8;body.castShadow=true;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x172b3d,.25));cabin.position.set(0,1.42,-.25);cabin.castShadow=true;car.add(cabin);
+const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.18,.85),mat(0xf04a32));hood.position.set(0,1.05,-1.22);car.add(hood);
+const wheels=[];for(const x of [-1,1])for(const z of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.24,20),mat(0x111318));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;car.add(w);wheels.push(w)}
+for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.08),mat(0xfff2c4));lamp.position.set(x,.88,-1.78);car.add(lamp)}
+car.position.set(0,0,3);
+function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.24*s,1.5*s,7),mat(0x60432b));trunk.position.y=.75*s;g.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05*s,2.8*s,8),mat(0x285d38));crown.position.y=2.4*s;crown.castShadow=true;g.add(crown);g.position.set(x,0,z);scene.add(g);return g}
+const trees=[];for(let z=20;z>-490;z-=13){trees.push(tree(-12-Math.random()*10,z,.8+Math.random()*.7));trees.push(tree(12+Math.random()*10,z,.8+Math.random()*.7))}
+const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('.ctrl').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+let running=false,speed=0,distance=0;const speedEl=document.querySelector('#speed'),distEl=document.querySelector('#distance');
+document.querySelector('#startBtn').onclick=()=>{running=true;document.querySelector('#start').style.display='none'};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+if(running){if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(180,speed+65*dt);else speed=Math.max(0,speed-15*dt);if(keys.ArrowDown||keys.s||keys.S)speed=Math.max(0,speed-100*dt);
+const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035),-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;const move=speed*dt*.42;
+dashes.forEach(d=>{d.position.z+=move;if(d.position.z>12)d.position.z-=492});
+trees.forEach(t=>{t.position.z+=move;if(t.position.z>20)t.position.z-=520});
+speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);
+}
+camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.lookAt(car.position.x*.25,1,-8);renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
