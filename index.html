@@ -368,7 +368,7 @@ const nitroBtn=document.querySelector('#nitroBtn');nitroBtn.addEventListener('po
 function endRace(){running=false;crashed=true;speed=0;if(score>bestScore){bestScore=score;bestScoreEl.textContent=String(bestScore);try{localStorage.setItem('ramRacingBest',String(bestScore))}catch(e){}}const panel=document.querySelector('#start');panel.style.display='grid';panel.querySelector('h1').innerHTML='RACE OVER';panel.querySelector('p').textContent='Score: '+score+' · Distance: '+Math.floor(distance)+' m';document.querySelector('#startBtn').textContent='RACE AGAIN';}
 
 document.querySelector('#startBtn').onclick=()=>{
- if(crashed){score=0;distance=0;nitro=100;car.position.x=0;traffic.forEach((t,i)=>{if(t.userData.playerFollower){t.position.z=car.position.z+t.userData.followGap;t.position.x=[-3.5,3.5][t.userData.followerIndex];}else{t.position.z=-55-i*52;t.position.x=[-3.5,0,3.5][i%3];}});scoreEl.textContent='0';distEl.textContent='0';crashed=false;}
+ if(crashed){score=0;distance=0;nitro=100;car.position.x=0;traffic.forEach((t,i)=>{if(t.userData.playerFollower){t.position.z=car.position.z+t.userData.followGap;t.position.x=[-3.5,3.5][t.userData.followerIndex];t.userData.overtaking=false;t.userData.overtakeTimer=5+t.userData.followerIndex*4;t.userData.targetLane=t.position.x;}else{t.position.z=-55-i*52;t.position.x=[-3.5,0,3.5][i%3];}});scoreEl.textContent='0';distEl.textContent='0';crashed=false;}
  running=true;document.querySelector('#start').style.display='none';
 };
 const clock=new THREE.Clock();
@@ -391,10 +391,26 @@ Object.values(themedProps).flat().forEach(p=>{p.position.z+=move;if(p.position.z
 traffic.forEach(t=>{
  t.userData.brakeTimer-=dt;if(t.userData.brakeTimer<=0&&t.userData.brakeHold<=0){t.userData.brakeHold=.55+Math.random()*.65;t.userData.brakeTimer=4+Math.random()*8;}const trafficBraking=t.userData.brakeHold>0;if(trafficBraking)t.userData.brakeHold=Math.max(0,t.userData.brakeHold-dt);t.userData.brakeLamps.forEach(l=>{l.material.emissive.setHex(trafficBraking?0xff1800:0x220000);l.material.emissiveIntensity=trafficBraking?2.4:.35;});
  if(t.userData.playerFollower){
-  // Keep follower cars behind the player and smoothly match the player's lane.
-  const desiredLane=[-3.5,3.5][t.userData.followerIndex];
-  t.position.x=THREE.MathUtils.lerp(t.position.x,desiredLane,Math.min(1,dt*.9));
-  t.position.z=THREE.MathUtils.lerp(t.position.z,car.position.z+t.userData.followGap,Math.min(1,dt*1.8));
+  // Followers periodically pull out, accelerate past the player, then rejoin behind.
+  if(t.userData.overtakeTimer===undefined){t.userData.overtakeTimer=5+t.userData.followerIndex*4;t.userData.overtaking=false;t.userData.overtakeFactor=1.42;}
+  t.userData.overtakeTimer-=dt;
+  if(!t.userData.overtaking&&t.userData.overtakeTimer<=0){
+   t.userData.overtaking=true;
+   t.userData.targetLane=t.userData.followerIndex===0?3.5:-3.5;
+  }
+  const desiredLane=t.userData.overtaking?t.userData.targetLane:[-3.5,3.5][t.userData.followerIndex];
+  t.position.x=THREE.MathUtils.lerp(t.position.x,desiredLane,Math.min(1,dt*1.05));
+  if(t.userData.overtaking){
+   t.position.z+=move*(1-t.userData.overtakeFactor);
+   if(t.position.z<car.position.z-10){
+    t.userData.overtaking=false;
+    t.position.z=car.position.z+t.userData.followGap;
+    t.userData.targetLane=[-3.5,3.5][t.userData.followerIndex];
+    t.userData.overtakeTimer=9+Math.random()*7;
+   }
+  }else{
+   t.position.z=THREE.MathUtils.lerp(t.position.z,car.position.z+t.userData.followGap,Math.min(1,dt*1.8));
+  }
   const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;
   const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
   if(Math.abs(t.position.z-car.position.z)<halfLength&&Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
