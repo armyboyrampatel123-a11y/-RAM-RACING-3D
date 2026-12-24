@@ -159,6 +159,43 @@ serviceStop(-17,-95,false);
 serviceStop(17,-205,true);
 serviceStop(-17,-325,true);
 serviceStop(17,-435,false);
+const roadProps=[];
+function roadSign(x,z,label,color=0x1674b8){
+ const g=new THREE.Group();
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,3.2,8),mat(0x5b6570));pole.position.y=1.6;g.add(pole);
+ const board=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.05,.16),mat(color));board.position.y=3.05;g.add(board);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.font='bold 64px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,96);
+ const tex=new THREE.CanvasTexture(canvas);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.9),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(0,3.05,.09);g.add(face);
+ g.position.set(x,0,z);scene.add(g);roadProps.push(g);
+}
+function trafficSignal(x,z){
+ const g=new THREE.Group();
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,4.8,8),mat(0x343c45));pole.position.y=2.4;g.add(pole);
+ const box=new THREE.Mesh(new THREE.BoxGeometry(.55,1.55,.42),mat(0x171d24));box.position.set(0,4.35,0);g.add(box);
+ [0xff332b,0xffc928,0x36d56b].forEach((color,i)=>{
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color}));bulb.position.set(0,4.85-i*.5,.23);g.add(bulb);
+ });
+ g.position.set(x,0,z);scene.add(g);roadProps.push(g);
+}
+roadSign(-8,-145,'CITY',0x1674b8);
+roadSign(8,-265,'GARAGE',0x267a50);
+roadSign(-8,-385,'RACE',0xc64b28);
+trafficSignal(-7.1,-180);
+trafficSignal(7.1,-350);
+const parkingAreas=[];
+function parkingArea(x,z){
+ const g=new THREE.Group();
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(9,.08,12),mat(0x555b60));slab.position.y=.015;g.add(slab);
+ for(let i=0;i<4;i++){
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.09,.025,2.3),mat(0xf5f0d8));stripe.position.set(-3.2+i*2.1,.07,-3.4);g.add(stripe);
+ }
+ const curb=new THREE.Mesh(new THREE.BoxGeometry(9.4,.22,.2),mat(0xd6d4ca));curb.position.set(0,.12,6);g.add(curb);
+ g.position.set(x,0,z);scene.add(g);parkingAreas.push(g);
+}
+parkingArea(-18,-155);parkingArea(18,-300);
+
 
 
 const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
@@ -188,6 +225,8 @@ trees.forEach(t=>{t.position.z+=move;if(t.position.z>20)t.position.z-=520});
 cityBuildings.forEach(b=>{b.position.z+=move;if(b.position.z>35)b.position.z-=520;});
 streetLights.forEach(l=>{l.position.z+=move;if(l.position.z>30)l.position.z-=520;});
 roadsideServices.forEach(s=>{s.position.z+=move;if(s.position.z>40)s.position.z-=520;});
+roadProps.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
+parkingAreas.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 traffic.forEach(t=>{
  t.position.z+=move*.82;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;}
