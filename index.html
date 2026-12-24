@@ -130,7 +130,7 @@ function makeTraffic(z,lane){
   const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.92,.16,.08),mat(0x182b3d));stripe.position.set(0,.88,1.87);g.add(stripe);
  }
  const wheelZ=kind==='bus'?[-2.4,-.8,1.9]:kind==='truck'?[-1.9,.1,2.2]:[-1.35,1.35];
- for(const x of [-1,1])for(const zz of wheelZ){const w=new THREE.Mesh(new THREE.CylinderGeometry(kind==='bus'||kind==='truck'?.39:.34,kind==='bus'||kind==='truck'?.39:.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x*(kind==='bus'||kind==='truck'?1.12:.95),.4,zz);g.add(w);}
+ for(const x of [-1,1])for(const zz of wheelZ){const w=new THREE.Mesh(new THREE.CylinderGeometry(kind==='bus'||kind==='truck'?.39:.34,kind==='bus'||kind==='truck'?.39:.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x*(kind==='bus'||kind==='truck'?1.12:.95),.4,zz);g.add(w);}g.userData.brakeLamps=[];g.userData.brakeTimer=2+Math.random()*5;g.userData.brakeHold=0;for(const x of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.17,.09),new THREE.MeshStandardMaterial({color:0x770000,emissive:0x220000,emissiveIntensity:.35}));lamp.position.set(x*(dims[0]*.34),Math.max(.62,dims[1]*.55),dims[2]/2+.055);g.add(lamp);g.userData.brakeLamps.push(lamp);}
  g.position.set(lane,0,z);scene.add(g);traffic.push(g);
 }
 for(let i=0;i<8;i++)makeTraffic(-55-i*52,[-3.5,0,3.5][i%3]);
@@ -381,9 +381,11 @@ hillGroups.forEach(h=>{h.position.z+=move;if(h.position.z>35)h.position.z-=520;}
 desertProps.forEach(d=>{d.position.z+=move;if(d.position.z>30)d.position.z-=520;});
 Object.values(themedProps).flat().forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 traffic.forEach(t=>{
- t.position.z+=move*.82*trafficFlow;
- if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;}
- if(Math.abs(t.position.z-car.position.z)<2.25 && Math.abs(t.position.x-car.position.x)<1.45)endRace();
+ t.userData.brakeTimer-=dt;if(t.userData.brakeTimer<=0&&t.userData.brakeHold<=0){t.userData.brakeHold=.55+Math.random()*.65;t.userData.brakeTimer=4+Math.random()*8;}const trafficBraking=t.userData.brakeHold>0;if(trafficBraking)t.userData.brakeHold=Math.max(0,t.userData.brakeHold-dt);t.userData.brakeLamps.forEach(l=>{l.material.emissive.setHex(trafficBraking?0xff1800:0x220000);l.material.emissiveIntensity=trafficBraking?2.4:.35;});
+ t.position.z+=move*.82*trafficFlow*(trafficBraking?.28:1);
+ if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;t.userData.brakeTimer=2+Math.random()*5;t.userData.brakeHold=0;}
+ const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
+ if(Math.abs(t.position.z-car.position.z)<halfLength && Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
 });
 scoreEl.textContent=String(score);
 speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);nitroText.textContent=Math.round(nitro);nitroFill.style.width=nitro+'%';
