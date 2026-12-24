@@ -60,7 +60,8 @@ const trees=[];for(let z=20;z>-490;z-=13){trees.push(tree(-12-Math.random()*10,z
 const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('.ctrl').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 let running=false,speed=0,distance=0,score=0,crashed=false,nitro=100;
-const speedEl=document.querySelector('#speed'),distEl=document.querySelector('#distance'),scoreEl=document.querySelector('#score'),nitroText=document.querySelector('#nitroText'),nitroFill=document.querySelector('#nitroFill');\nconst nitroBtn=document.querySelector('#nitroBtn');nitroBtn.addEventListener('pointerdown',e=>{e.preventDefault();keys.Shift=true;nitroBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>nitroBtn.addEventListener(ev,()=>keys.Shift=false));
+const speedEl=document.querySelector('#speed'),distEl=document.querySelector('#distance'),scoreEl=document.querySelector('#score'),nitroText=document.querySelector('#nitroText'),nitroFill=document.querySelector('#nitroFill');
+const nitroBtn=document.querySelector('#nitroBtn');nitroBtn.addEventListener('pointerdown',e=>{e.preventDefault();keys.Shift=true;nitroBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>nitroBtn.addEventListener(ev,()=>keys.Shift=false));
 function endRace(){running=false;crashed=true;speed=0;const panel=document.querySelector('#start');panel.style.display='grid';panel.querySelector('h1').innerHTML='RACE OVER';panel.querySelector('p').textContent='Score: '+score+' · Distance: '+Math.floor(distance)+' m';document.querySelector('#startBtn').textContent='RACE AGAIN';}
 
 document.querySelector('#startBtn').onclick=()=>{
@@ -79,7 +80,7 @@ traffic.forEach(t=>{
  if(Math.abs(t.position.z-car.position.z)<2.25 && Math.abs(t.position.x-car.position.x)<1.45)endRace();
 });
 scoreEl.textContent=String(score);
-speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);
+speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);nitroText.textContent=Math.round(nitro);nitroFill.style.width=nitro+'%';
 }
 camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.lookAt(car.position.x*.25,1,-8);renderer.render(scene,camera)}
 animate();
