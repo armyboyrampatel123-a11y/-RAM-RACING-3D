@@ -256,8 +256,23 @@ function cactus(x,z){
 }
 for(let z=15;z>-490;z-=38){cactus(-14-Math.random()*5,z);cactus(14+Math.random()*5,z-17);}
 let selectedMap='city';
+let trafficFlow=1;
 function chooseMap(map){
  selectedMap=map;
+ // Each environment has its own atmosphere, road surface and traffic pace.
+ const mapSettings={
+  city:{sky:0x87b8d8,fogFar:260,road:0x252b32,traffic:1,rain:0xb9d9f2,rainOpacity:.62},
+  mountain:{sky:0x8caec8,fogFar:155,road:0x454c52,traffic:.88,rain:0xd4e8f5,rainOpacity:.48},
+  desert:{sky:0xd99b62,fogFar:125,road:0x554b40,traffic:1.12,rain:0xe7d2b2,rainOpacity:.3}
+ };
+ const setting=mapSettings[map]||mapSettings.city;
+ trafficFlow=setting.traffic;
+ road.material.color.setHex(setting.road);
+ road.material.roughness=map==='desert'?.96:map==='mountain'?.9:.8;
+ rainMat.color.setHex(setting.rain);
+ rainMat.opacity=setting.rainOpacity;
+ scene.fog.near=map==='desert'?35:map==='mountain'?28:70;
+ scene.fog.far=setting.fogFar;
  document.querySelectorAll('.mapPick').forEach(b=>b.classList.toggle('active',b.dataset.map===map));
  const showCity=map==='city',showMountain=map==='mountain',showDesert=map==='desert';
  cityBuildings.forEach(o=>o.visible=showCity);
@@ -270,7 +285,7 @@ function chooseMap(map){
  trees.forEach(o=>o.visible=showMountain||showCity);
  desertProps.forEach(o=>o.visible=showDesert);
  ground.material.color.set(showDesert?0xb68a4d:showMountain?0x526c48:0x527b43);
- const sky=showDesert?0xd99b62:showMountain?0x8caec8:0x87b8d8;
+ const sky=setting.sky;
  scene.background.set(isNight?0x07101f:sky);
  scene.fog.color.set(isNight?0x07101f:sky);
 }
@@ -313,7 +328,7 @@ scenicStructures.forEach(s=>{s.position.z+=move;if(s.position.z>45)s.position.z-
 hillGroups.forEach(h=>{h.position.z+=move;if(h.position.z>35)h.position.z-=520;});
 desertProps.forEach(d=>{d.position.z+=move;if(d.position.z>30)d.position.z-=520;});
 traffic.forEach(t=>{
- t.position.z+=move*.82;
+ t.position.z+=move*.82*trafficFlow;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;}
  if(Math.abs(t.position.z-car.position.z)<2.25 && Math.abs(t.position.x-car.position.x)<1.45)endRace();
 });
