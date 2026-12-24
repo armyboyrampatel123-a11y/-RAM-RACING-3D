@@ -217,6 +217,24 @@ function roadSign(x,z,label,color=0x1674b8){
  const face=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.9),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(0,3.05,.09);g.add(face);
  g.position.set(x,0,z);scene.add(g);roadProps.push(g);
 }
+const roundaboutTraffic=[];
+function buildCityRoundabout(x,z){
+ const g=new THREE.Group();
+ const asphalt=new THREE.Mesh(new THREE.TorusGeometry(6.2,.95,8,64),mat(0x343a40,.92));asphalt.rotation.x=Math.PI/2;asphalt.position.y=.08;g.add(asphalt);
+ const island=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.8,.42,32),mat(0x477d43));island.position.y=.22;g.add(island);
+ const centerTree=new THREE.Mesh(new THREE.ConeGeometry(.8,2.2,8),mat(0x246b36));centerTree.position.y=1.45;g.add(centerTree);
+ const curb=new THREE.Mesh(new THREE.TorusGeometry(3.85,.16,6,48),mat(0xe5e1d4));curb.rotation.x=Math.PI/2;curb.position.y=.42;g.add(curb);
+ for(let k=0;k<4;k++){const arm=new THREE.Mesh(new THREE.BoxGeometry(3.8,.1,2.5),mat(0x454b50));arm.position.set(k%2===0?0:(k===1?8.1:-8.1),.06,k===0?-8.1:k===2?8.1:0);if(k%2===0)arm.rotation.y=Math.PI/2;g.add(arm);}
+ for(let i=0;i<4;i++){
+  const carGroup=new THREE.Group(),paint=[0xd94b3d,0x2878c7,0xe0b43a,0xe8e8e8][i];
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,.48,1.9),mat(paint,.45));body.position.y=.48;carGroup.add(body);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(.82,.42,.92),mat(0x263746,.25));cabin.position.set(0,.88,-.08);carGroup.add(cabin);
+  const angle=i*Math.PI/2;carGroup.userData.angle=angle;carGroup.userData.radius=5.05;carGroup.userData.speed=.22+Math.random()*.08;
+  carGroup.position.set(Math.cos(angle)*5.05,.02,Math.sin(angle)*5.05);carGroup.rotation.y=-angle-Math.PI/2;g.add(carGroup);roundaboutTraffic.push(carGroup);
+ }
+ g.position.set(x,0,z);scene.add(g);roadProps.push(g);
+}
+buildCityRoundabout(22,-245);
 const trafficSignals=[];
 let signalClock=0;
 function trafficSignal(x,z){
@@ -393,6 +411,7 @@ cityBuildings.forEach(b=>{b.position.z+=move;if(b.position.z>35)b.position.z-=52
 streetLights.forEach(l=>{l.position.z+=move;if(l.position.z>30)l.position.z-=520;});
 roadsideServices.forEach(s=>{s.position.z+=move;if(s.position.z>40)s.position.z-=520;});
 roadProps.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
+roundaboutTraffic.forEach(v=>{v.userData.angle=(v.userData.angle+dt*v.userData.speed)%(Math.PI*2);const a=v.userData.angle,r=v.userData.radius;v.position.x=Math.cos(a)*r;v.position.z=Math.sin(a)*r;v.rotation.y=-a-Math.PI/2;});
 parkingAreas.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 scenicStructures.forEach(s=>{s.position.z+=move;if(s.position.z>45)s.position.z-=520;});
 hillGroups.forEach(h=>{h.position.z+=move;if(h.position.z>35)h.position.z-=520;});
