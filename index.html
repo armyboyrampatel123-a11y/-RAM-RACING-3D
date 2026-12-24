@@ -421,6 +421,16 @@ traffic.forEach(t=>{
   }else{
    t.position.z=THREE.MathUtils.lerp(t.position.z,car.position.z+t.userData.followGap,Math.min(1,dt*1.8));
   }
+  const followerSignal=trafficSignals.filter(s=>s.state!=='green'&&s.group.visible&&s.group.position.z>t.position.z).sort((a,b)=>a.group.position.z-b.group.position.z)[0];
+  if(followerSignal){
+   const signalGap=followerSignal.group.position.z-t.position.z;
+   const stopLine=followerSignal.group.position.z-7;
+   if(signalGap<34&&t.position.z<stopLine){
+    t.position.z=Math.min(t.position.z,stopLine);
+    t.userData.overtaking=false;
+    t.userData.overtakeTimer=Math.max(t.userData.overtakeTimer,2);
+   }
+  }
   const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;
   const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
   if(Math.abs(t.position.z-car.position.z)<halfLength&&Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
@@ -458,7 +468,8 @@ traffic.forEach(t=>{
  t.position.x=THREE.MathUtils.lerp(t.position.x,t.userData.targetLane,Math.min(1,dt*1.15));
  const changingLane=Math.abs(t.position.x-t.userData.targetLane)>.18;
  const passingFactor=changingLane?1.08:1;
- const nearestSignal=trafficSignals.filter(s=>s.state!=='green'&&s.group.visible&&s.group.position.z>t.position.z).sort((a,b)=>a.group.position.z-b.group.position.z)[0];
+ const isEmergency=['police','ambulance','firetruck'].includes(t.userData.kind);
+ const nearestSignal=trafficSignals.filter(s=>!isEmergency&&s.state!=='green'&&s.group.visible&&s.group.position.z>t.position.z).sort((a,b)=>a.group.position.z-b.group.position.z)[0];
  const signalGap=nearestSignal?nearestSignal.group.position.z-t.position.z:Infinity;
  const baseTrafficStep=move*.82*trafficFlow*t.userData.cruiseFactor*passingFactor*(trafficBraking?.28:1)*(playerYieldBrake?.38:1)*(emergencyYieldBrake?.3:1);
  const approachStep=nearestSignal&&signalGap<34?Math.max(baseTrafficStep,move*1.18):baseTrafficStep;
