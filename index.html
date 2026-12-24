@@ -250,11 +250,21 @@ const carModels=[
  {name:'NIGHTFALL',short:'NIGHT',body:0x343b50,hood:0x68738e,bodyScale:[1.06,1,1.06],cabinScale:[1.02,1,1.02],max:200,accel:70,handling:1.05}
 ];
 document.querySelector('#garage').innerHTML=carModels.map((m,i)=>'<button class="carPick" data-model="'+i+'">'+m.short+'</button>').join('');
-let selectedCar=0;let selectedPaint='default';function updateGarageBuildPreview(){const name=carModels[selectedCar]?.name||'CAR';const paintLabel=selectedPaint==='default'?'Factory':selectedPaint.toUpperCase();const wheelLabel=(selectedWheelStyle||'sport').toUpperCase();const kitLabel=(selectedBodyKit||'street').toUpperCase();const nameEl=document.querySelector('#buildPreviewName'),detailsEl=document.querySelector('#buildPreviewDetails');if(nameEl)nameEl.textContent=name;if(detailsEl)detailsEl.textContent=paintLabel+' paint · '+wheelLabel+' alloys · '+kitLabel+' kit';try{localStorage.setItem('ramRacingGarageBuild',JSON.stringify({version:1,car:selectedCar,paint:selectedPaint,wheel:selectedWheelStyle||'sport',kit:selectedBodyKit||'street'}));}catch(e){}}const paintColors={red:0xd92720,blue:0x2467d8,green:0x23845b,purple:0x9b42d6,black:0x202633,white:0xdce5ee};
+let selectedCar=0;let selectedPaint='default';let garageBuilds={};window.garageBuildReady=false;
+function saveCurrentCarBuild(){if(!window.garageBuildReady)return;garageBuilds[String(selectedCar)]={paint:selectedPaint,wheel:selectedWheelStyle||'sport',kit:selectedBodyKit||'street'};try{localStorage.setItem('ramRacingGarageBuilds',JSON.stringify({version:2,selectedCar,builds:garageBuilds}));}catch(e){}}
+function updateGarageBuildPreview(){if(!window.garageBuildReady)return;const name=carModels[selectedCar]?.name||'CAR';const paintLabel=selectedPaint==='default'?'Factory':selectedPaint.toUpperCase();const wheelLabel=(selectedWheelStyle||'sport').toUpperCase();const kitLabel=(selectedBodyKit||'street').toUpperCase();const nameEl=document.querySelector('#buildPreviewName'),detailsEl=document.querySelector('#buildPreviewDetails');if(nameEl)nameEl.textContent=name;if(detailsEl)detailsEl.textContent=paintLabel+' paint · '+wheelLabel+' alloys · '+kitLabel+' kit';saveCurrentCarBuild();}const paintColors={red:0xd92720,blue:0x2467d8,green:0x23845b,purple:0x9b42d6,black:0x202633,white:0xdce5ee};
 function selectCar(index){
- selectedCar=index;const m=carModels[index];
+ if(!Number.isInteger(index)||index<0||index>=carModels.length)return;
+ if(window.garageBuildReady)saveCurrentCarBuild();
+ selectedCar=index;const savedBuild=garageBuilds[String(index)]||{};
+ selectedPaint=Object.prototype.hasOwnProperty.call(paintColors,savedBuild.paint)?savedBuild.paint:'default';
+ selectedWheelStyle=['sport','dark','race'].includes(savedBuild.wheel)?savedBuild.wheel:'sport';
+ selectedBodyKit=['street','sport','track'].includes(savedBuild.kit)?savedBuild.kit:'street';
+ const m=carModels[index];
  const paint=paintColors[selectedPaint];body.material=mat(paint===undefined?m.body:paint,.35);hood.material=mat(paint===undefined?m.hood:paint,.35);
  body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);
+ applyWheelStyle(selectedWheelStyle);applyBodyKit(selectedBodyKit);
+ document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b.dataset.paint===selectedPaint));
  document.querySelector('#carName').textContent='Selected: '+m.name;const stats=[['TOP SPEED',m.max,230,String(m.max)],['ACCEL.',m.accel,90,String(m.accel)],['HANDLING',m.handling,1.5,m.handling.toFixed(2)]];document.querySelector('#carStats').innerHTML=stats.map(([label,value,max,display])=>'<div class="carStat"><span>'+label+'</span><div class="carStatTrack"><div class="carStatFill" style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></div></div><span class="carStatValue">'+display+'</span></div>').join('');
  document.querySelectorAll('.carPick').forEach(b=>b.classList.toggle('active',Number(b.dataset.model)===index));updateGarageBuildPreview();
 }
@@ -262,13 +272,12 @@ document.querySelectorAll('.carPick').forEach(b=>b.addEventListener('click',()=>
 selectCar(0);
 document.querySelectorAll('.paintPick').forEach(button=>button.addEventListener('click',()=>{selectedPaint=button.dataset.paint;const color=paintColors[selectedPaint];body.material.color.setHex(color);hood.material.color.setHex(color);document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b===button));updateGarageBuildPreview();}));
 function restoreGarageBuild(){
- let saved=null;try{saved=JSON.parse(localStorage.getItem('ramRacingGarageBuild')||'null')}catch(e){}
- if(!saved||saved.version!==1)return;
- if(Number.isInteger(saved.car)&&saved.car>=0&&saved.car<carModels.length)selectCar(saved.car);
- if(Object.prototype.hasOwnProperty.call(paintColors,saved.paint)){selectedPaint=saved.paint;const color=paintColors[selectedPaint];body.material.color.setHex(color);hood.material.color.setHex(color);document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b.dataset.paint===selectedPaint));}
- if(['sport','dark','race'].includes(saved.wheel))applyWheelStyle(saved.wheel);
- if(['street','sport','track'].includes(saved.kit))applyBodyKit(saved.kit);
- updateGarageBuildPreview();
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('ramRacingGarageBuilds')||'null');}catch(e){}
+ if(saved&&saved.version===2&&saved.builds&&typeof saved.builds==='object')garageBuilds=saved.builds;
+ else{let legacy=null;try{legacy=JSON.parse(localStorage.getItem('ramRacingGarageBuild')||'null');}catch(e){}if(legacy&&legacy.version===1&&Number.isInteger(legacy.car)&&legacy.car>=0&&legacy.car<carModels.length){garageBuilds[String(legacy.car)]={paint:legacy.paint,wheel:legacy.wheel,kit:legacy.kit};}}
+ window.garageBuildReady=true;
+ const initialCar=saved&&Number.isInteger(saved.selectedCar)&&saved.selectedCar>=0&&saved.selectedCar<carModels.length?saved.selectedCar:0;
+ selectCar(initialCar);updateGarageBuildPreview();
 }
 restoreGarageBuild();
 let selectedMap='city';
