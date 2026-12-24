@@ -23,7 +23,13 @@
 <div id="hud"><div class="brand">RAM RACING <span style="color:#ff642e">3D</span><div class="extra" style="margin-top:8px">NITRO <span id="nitroText">100</span>%</div><div style="width:120px;height:7px;background:#ffffff55;border-radius:8px;overflow:hidden"><div id="nitroFill" style="height:100%;width:100%;background:#25d9ff"></div></div></div><div class="stats"><button id="timeBtn" class="envBtn">DAY / NIGHT</button> <button id="rainBtn" class="envBtn">RAIN: OFF</button> <button id="soundBtn" class="envBtn">SOUND: OFF</button><br>SPEED <span id="speed">0</span> KM/H<br>DISTANCE <span id="distance">0</span> M<br><span class="extra">SCORE <span id="score">0</span><br>BEST <span id="bestScore">0</span></span></div></div>
 <div id="hint">W / ↑ accelerate · S / ↓ brake · A D / ← → steer</div><button id="cycleBtn">🌙 NIGHT MODE</button>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowRight">▶</button></div><button class="nitro" id="nitroBtn">NITRO</button><div class="pad"><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowUp">▲</button></div></div>
-<div id="start"><div class="panel"><h1>RAM RACING <span style="color:#ff642e">3D</span></h1><p>Choose your ride and hit the road.</p><div id="garage" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0"></div><div id="carName" class="small" style="margin:8px 0 14px">Selected: SPORT GT</div><button id="startBtn">START ENGINE</button><p class="small">Prototype 0.2 · Traffic & scoring update</p></div></div>
+<div id="start"><div class="panel"><h1>RAM RACING <span style="color:#ff642e">3D</span></h1><p>Choose your ride and hit the road.</p><div id="garage" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0"></div>
+<div style="font-size:12px;color:#b9c9d8;margin:12px 0 6px">CHOOSE YOUR MAP</div>
+<div id="mapPicker" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
+<button class="carPick mapPick active" data-map="city">CITY</button>
+<button class="carPick mapPick" data-map="mountain">MOUNTAIN</button>
+<button class="carPick mapPick" data-map="desert">DESERT</button>
+</div><div id="carName" class="small" style="margin:8px 0 14px">Selected: SPORT GT</div><button id="startBtn">START ENGINE</button><p class="small">Prototype 0.2 · Traffic & scoring update</p></div></div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -238,6 +244,38 @@ for(let z=25;z>-500;z-=55){
  hill(-39-Math.random()*7,z,9+Math.random()*5,8+Math.random()*8,16,0x527b43);
  hill(39+Math.random()*7,z-24,10+Math.random()*5,9+Math.random()*9,17,0x527b43);
 }
+const desertProps=[];
+function cactus(x,z){
+ const g=new THREE.Group();
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,2.5,8),mat(0x3e7842));stem.position.y=1.25;g.add(stem);
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,1.05,8),mat(0x3e7842));arm.position.set(side*.34,1.45,0);arm.rotation.z=side*.55;g.add(arm);
+  const tip=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.65,8),mat(0x3e7842));tip.position.set(side*.58,1.78,0);g.add(tip);
+ }
+ g.position.set(x,0,z);scene.add(g);desertProps.push(g);
+}
+for(let z=15;z>-490;z-=38){cactus(-14-Math.random()*5,z);cactus(14+Math.random()*5,z-17);}
+let selectedMap='city';
+function chooseMap(map){
+ selectedMap=map;
+ document.querySelectorAll('.mapPick').forEach(b=>b.classList.toggle('active',b.dataset.map===map));
+ const showCity=map==='city',showMountain=map==='mountain',showDesert=map==='desert';
+ cityBuildings.forEach(o=>o.visible=showCity);
+ streetLights.forEach(o=>o.visible=showCity);
+ roadsideServices.forEach(o=>o.visible=showCity);
+ roadProps.forEach(o=>o.visible=showCity);
+ parkingAreas.forEach(o=>o.visible=showCity);
+ scenicStructures.forEach(o=>o.visible=showMountain);
+ hillGroups.forEach(o=>o.visible=showMountain);
+ trees.forEach(o=>o.visible=showMountain||showCity);
+ desertProps.forEach(o=>o.visible=showDesert);
+ ground.material.color.set(showDesert?0xb68a4d:showMountain?0x526c48:0x527b43);
+ const sky=showDesert?0xd99b62:showMountain?0x8caec8:0x87b8d8;
+ scene.background.set(isNight?0x07101f:sky);
+ scene.fog.color.set(isNight?0x07101f:sky);
+}
+document.querySelectorAll('.mapPick').forEach(b=>b.addEventListener('click',()=>chooseMap(b.dataset.map)));
+chooseMap('city');
 
 
 
@@ -273,6 +311,7 @@ roadProps.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;})
 parkingAreas.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 scenicStructures.forEach(s=>{s.position.z+=move;if(s.position.z>45)s.position.z-=520;});
 hillGroups.forEach(h=>{h.position.z+=move;if(h.position.z>35)h.position.z-=520;});
+desertProps.forEach(d=>{d.position.z+=move;if(d.position.z>30)d.position.z-=520;});
 traffic.forEach(t=>{
  t.position.z+=move*.82;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;}
