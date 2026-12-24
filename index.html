@@ -275,9 +275,9 @@ function restoreGarageBuild(){
  let saved=null;try{saved=JSON.parse(localStorage.getItem('ramRacingGarageBuilds')||'null');}catch(e){}
  if(saved&&saved.version===2&&saved.builds&&typeof saved.builds==='object')garageBuilds=saved.builds;
  else{let legacy=null;try{legacy=JSON.parse(localStorage.getItem('ramRacingGarageBuild')||'null');}catch(e){}if(legacy&&legacy.version===1&&Number.isInteger(legacy.car)&&legacy.car>=0&&legacy.car<carModels.length){garageBuilds[String(legacy.car)]={paint:legacy.paint,wheel:legacy.wheel,kit:legacy.kit};}}
- window.garageBuildReady=true;
+ window.garageBuildReady=false;
  const initialCar=saved&&Number.isInteger(saved.selectedCar)&&saved.selectedCar>=0&&saved.selectedCar<carModels.length?saved.selectedCar:0;
- selectCar(initialCar);updateGarageBuildPreview();
+ selectCar(initialCar);window.garageBuildReady=true;updateGarageBuildPreview();
 }
 restoreGarageBuild();
 let selectedMap='city';
