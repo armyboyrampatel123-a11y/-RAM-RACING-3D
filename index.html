@@ -52,6 +52,9 @@ car.position.set(0,0,3);
 const headlightTargets=[];const headlightLamps=[];
 for(const x of [-.62,.62]){const target=new THREE.Object3D();target.position.set(x,.55,-34);car.add(target);headlightTargets.push(target);const beam=new THREE.SpotLight(0xe5f3ff,0,48,Math.PI/7,.45,1.4);beam.position.set(x,.92,-1.72);beam.target=target;beam.castShadow=false;car.add(beam);headlightLamps.push(beam);}
 const tailGlow=new THREE.PointLight(0xff3322,0,5);tailGlow.position.set(0,.85,1.8);car.add(tailGlow);
+const brakeLights=[];for(const x of [-.62,.62]){const lightMesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.09),new THREE.MeshStandardMaterial({color:0x550000,emissive:0x220000,emissiveIntensity:.5}));lightMesh.position.set(x,.88,1.79);car.add(lightMesh);brakeLights.push(lightMesh);}
+const smokeCount=55,smokePositions=new Float32Array(smokeCount*3),smokeLife=new Float32Array(smokeCount);for(let i=0;i<smokeCount;i++){smokePositions[i*3]=0;smokePositions[i*3+1]=-.5;smokePositions[i*3+2]=0;}
+const smokeGeo=new THREE.BufferGeometry();smokeGeo.setAttribute('position',new THREE.BufferAttribute(smokePositions,3));const smokeMat=new THREE.PointsMaterial({color:0xb8c0c8,size:.28,transparent:true,opacity:.32,depthWrite:false});const exhaustSmoke=new THREE.Points(smokeGeo,smokeMat);scene.add(exhaustSmoke);let smokeCursor=0,smokeClock=0;
 const carModels=[
  {name:'SPORT GT',short:'SPORT',body:0xd92720,hood:0xf04a32,bodyScale:[1,1,1],cabinScale:[1,1,1],max:190,accel:72,handling:1.12},
  {name:'MUSCLE V8',short:'MUSCLE',body:0x2467d8,hood:0x48a2ff,bodyScale:[1.08,1.04,1.06],cabinScale:[1.04,1.03,1.02],max:210,accel:66,handling:.91},
@@ -108,7 +111,9 @@ document.querySelector('#startBtn').onclick=()=>{
 };
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
-if(running){if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;}const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}if(keys.ArrowDown||keys.s||keys.S)speed=Math.max(0,speed-100*dt);
+if(running){if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;}const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}const braking=!!(keys.ArrowDown||keys.s||keys.S);if(braking)speed=Math.max(0,speed-100*dt);brakeLights.forEach(l=>{l.material.emissive.setHex(braking?0xff0000:0x220000);l.material.emissiveIntensity=braking?2.2:.5;});
+smokeClock+=dt;if(smokeClock>.055&&speed>8){smokeClock=0;const i=smokeCursor++%smokeCount;smokePositions[i*3]=car.position.x+(Math.random()-.5)*.24;smokePositions[i*3+1]=.58;smokePositions[i*3+2]=car.position.z+1.9;smokeLife[i]=1;}
+for(let i=0;i<smokeCount;i++){if(smokeLife[i]>0){smokeLife[i]-=dt*1.1;smokePositions[i*3+1]+=dt*.75;smokePositions[i*3]+=(Math.random()-.5)*dt*.22;smokePositions[i*3+2]+=dt*1.8;}}smokeGeo.attributes.position.needsUpdate=true;smokeMat.opacity=speed>8?.32:0;
 const move=speed*dt*.42;const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);if(Math.abs(steer)>0&&speed>75){skidTimer+=dt;if(skidTimer>.12){addSkidMarks();skidTimer=0;}}else skidTimer=0;skidMarks.forEach(m=>{m.position.z+=move;if(m.position.z>18){scene.remove(m);m.geometry.dispose();}});while(skidMarks.length&&skidMarks[0].position.z>18)skidMarks.shift();if(soundOn&&engineOsc&&audioCtx){engineOsc.frequency.setTargetAtTime(55+speed*1.25,audioCtx.currentTime,.06);engineGain.gain.setTargetAtTime(speed>0?.025:.006,audioCtx.currentTime,.08);}car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035)*carModels[selectedCar].handling,-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;
 dashes.forEach(d=>{d.position.z+=move;if(d.position.z>12)d.position.z-=492});
 trees.forEach(t=>{t.position.z+=move;if(t.position.z>20)t.position.z-=520});
@@ -120,7 +125,7 @@ traffic.forEach(t=>{
 scoreEl.textContent=String(score);
 speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);nitroText.textContent=Math.round(nitro);nitroFill.style.width=nitro+'%';
 }
-camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.lookAt(car.position.x*.25,1,-8);renderer.render(scene,camera)}
+camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.position.y=THREE.MathUtils.lerp(camera.position.y,5+Math.min(speed,220)*.002,.04);camera.fov=THREE.MathUtils.lerp(camera.fov,65+Math.min(speed,220)*.035,.035);camera.updateProjectionMatrix();camera.lookAt(car.position.x*.25,1,-8);renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
