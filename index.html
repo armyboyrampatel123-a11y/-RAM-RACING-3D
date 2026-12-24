@@ -217,14 +217,19 @@ function roadSign(x,z,label,color=0x1674b8){
  const face=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.9),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(0,3.05,.09);g.add(face);
  g.position.set(x,0,z);scene.add(g);roadProps.push(g);
 }
+const trafficSignals=[];
+let signalClock=0;
 function trafficSignal(x,z){
  const g=new THREE.Group();
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,4.8,8),mat(0x343c45));pole.position.y=2.4;g.add(pole);
  const box=new THREE.Mesh(new THREE.BoxGeometry(.55,1.55,.42),mat(0x171d24));box.position.set(0,4.35,0);g.add(box);
+ const bulbs=[];
  [0xff332b,0xffc928,0x36d56b].forEach((color,i)=>{
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color}));bulb.position.set(0,4.85-i*.5,.23);g.add(bulb);
+  const bulbMat=new THREE.MeshBasicMaterial({color});
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),bulbMat);bulb.position.set(0,4.85-i*.5,.23);g.add(bulb);bulbs.push(bulbMat);
  });
  g.position.set(x,0,z);scene.add(g);roadProps.push(g);
+ trafficSignals.push({group:g,bulbs,phaseOffset:trafficSignals.length*8,state:'red'});
 }
 roadSign(-8,-145,'CITY',0x1674b8);
 roadSign(8,-265,'GARAGE',0x267a50);
@@ -378,7 +383,7 @@ document.querySelector('#startBtn').onclick=()=>{
 };
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
-if(running){if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;}const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}const braking=!!(keys.ArrowDown||keys.s||keys.S);if(braking)speed=Math.max(0,speed-100*dt);brakeLights.forEach(l=>{l.material.emissive.setHex(braking?0xff0000:0x220000);l.material.emissiveIntensity=braking?2.2:.5;});
+if(running){signalClock+=dt;trafficSignals.forEach(s=>{const phase=(signalClock+s.phaseOffset)%16;s.state=phase<7?'red':phase<14?'green':'amber';const active=s.state==='red'?0:s.state==='amber'?1:2;s.bulbs.forEach((m,i)=>m.color.setHex(i===active?[0xff332b,0xffc928,0x36d56b][i]:0x252a30));});if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;}const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}const braking=!!(keys.ArrowDown||keys.s||keys.S);if(braking)speed=Math.max(0,speed-100*dt);brakeLights.forEach(l=>{l.material.emissive.setHex(braking?0xff0000:0x220000);l.material.emissiveIntensity=braking?2.2:.5;});
 smokeClock+=dt;if(smokeClock>.055&&speed>8){smokeClock=0;const i=smokeCursor++%smokeCount;smokePositions[i*3]=car.position.x+(Math.random()-.5)*.24;smokePositions[i*3+1]=.58;smokePositions[i*3+2]=car.position.z+1.9;smokeLife[i]=1;}
 for(let i=0;i<smokeCount;i++){if(smokeLife[i]>0){smokeLife[i]-=dt*1.1;smokePositions[i*3+1]+=dt*.75;smokePositions[i*3]+=(Math.random()-.5)*dt*.22;smokePositions[i*3+2]+=dt*1.8;}}smokeGeo.attributes.position.needsUpdate=true;smokeMat.opacity=speed>8?.32:0;
 indicatorClock+=dt;sirenPhase+=dt;let policeNear=false;traffic.forEach(t=>{const d=Math.abs(t.position.z-car.position.z);if(['police','ambulance','firetruck'].includes(t.userData.kind)){const flash=Math.floor(sirenPhase*6)%2===0;(t.userData.sirenBeacons||[]).forEach((b,i)=>{const colors=t.userData.kind==='ambulance'?[0xff2929,0x2266ff]:t.userData.kind==='firetruck'?[0xff2929,0xffa21c]:[0x2266ff,0xff2929];b.material.color.setHex(flash===(i===0)?colors[i]:0x351b1b);});if(d<48)policeNear=true;}});if(sirenGain&&audioCtx){const sirenActive=soundOn&&running&&policeNear;sirenGain.gain.setTargetAtTime(sirenActive?.055:.0001,audioCtx.currentTime,.12);sirenOsc.frequency.setTargetAtTime(580+Math.sin(sirenPhase*5)*230,audioCtx.currentTime,.08);}trafficHornCooldown-=dt;if(soundOn&&trafficHornCooldown<=0){const nearby=traffic.some(t=>t.userData.kind!=='police'&&Math.abs(t.position.z-car.position.z)<24);if(nearby)playTrafficHorn();trafficHornCooldown=7+Math.random()*9;}const blinkOn=Math.floor(indicatorClock*2.6)%2===0;indicatorLamps.forEach(l=>{const active=indicatorMode===l.side&&blinkOn;l.mesh.material.emissive.setHex(active?0xff9b20:0x000000);l.mesh.material.emissiveIntensity=active?2.5:0;});document.querySelector('#leftSignal').classList.toggle('active',indicatorMode==='left');document.querySelector('#rightSignal').classList.toggle('active',indicatorMode==='right');const move=speed*dt*.42;const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);if(Math.abs(steer)>0&&speed>75){skidTimer+=dt;if(skidTimer>.12){addSkidMarks();skidTimer=0;}}else skidTimer=0;skidMarks.forEach(m=>{m.position.z+=move;if(m.position.z>18){scene.remove(m);m.geometry.dispose();}});while(skidMarks.length&&skidMarks[0].position.z>18)skidMarks.shift();if(soundOn&&engineOsc&&audioCtx){engineOsc.frequency.setTargetAtTime(55+speed*1.25,audioCtx.currentTime,.06);engineGain.gain.setTargetAtTime(speed>0?.025:.006,audioCtx.currentTime,.08);}car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035)*carModels[selectedCar].handling,-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;
@@ -453,7 +458,15 @@ traffic.forEach(t=>{
  t.position.x=THREE.MathUtils.lerp(t.position.x,t.userData.targetLane,Math.min(1,dt*1.15));
  const changingLane=Math.abs(t.position.x-t.userData.targetLane)>.18;
  const passingFactor=changingLane?1.08:1;
- t.position.z+=move*.82*trafficFlow*t.userData.cruiseFactor*passingFactor*(trafficBraking?.28:1)*(playerYieldBrake?.38:1)*(emergencyYieldBrake?.3:1);
+ const nearestSignal=trafficSignals.filter(s=>s.state!=='green'&&s.group.visible&&s.group.position.z>t.position.z).sort((a,b)=>a.group.position.z-b.group.position.z)[0];
+ const signalGap=nearestSignal?nearestSignal.group.position.z-t.position.z:Infinity;
+ const baseTrafficStep=move*.82*trafficFlow*t.userData.cruiseFactor*passingFactor*(trafficBraking?.28:1)*(playerYieldBrake?.38:1)*(emergencyYieldBrake?.3:1);
+ const approachStep=nearestSignal&&signalGap<34?Math.max(baseTrafficStep,move*1.18):baseTrafficStep;
+ if(nearestSignal&&signalGap<34){
+  const stopLine=nearestSignal.group.position.z-7;
+  if(t.position.z<stopLine){t.position.z=Math.min(t.position.z+approachStep,stopLine);}
+  else t.position.z+=baseTrafficStep;
+ }else t.position.z+=baseTrafficStep;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];t.userData.targetLane=t.position.x;t.userData.laneTimer=2+Math.random()*3;const style={bus:[.72,.84,.035,5.5],truck:[.78,.9,.055,4.8],firetruck:[.78,.92,.07,4.5],ambulance:[1.02,1.16,.18,2.9],pickup:[.88,1.02,.13,3.8],police:[1.04,1.18,.2,2.8],car:[.94,1.1,.16,3.4]}[t.userData.kind]||[.9,1.05,.12,4];t.userData.cruiseFactor=style[0]+Math.random()*(style[1]-style[0]);t.userData.laneChangeChance=style[2];t.userData.laneCooldown=style[3];score+=10;t.userData.brakeTimer=2+Math.random()*5;t.userData.brakeHold=0;}
  const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
  if(Math.abs(t.position.z-car.position.z)<halfLength && Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
