@@ -96,6 +96,16 @@ const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,3.5),mat(0xd92720,.35));
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x172b3d,.25));cabin.position.set(0,1.42,-.25);cabin.castShadow=true;car.add(cabin);
 const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.18,.85),mat(0xf04a32));hood.position.set(0,1.05,-1.22);car.add(hood);
 const wheels=[];for(const x of [-1,1])for(const z of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.24,20),mat(0x111318));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;car.add(w);wheels.push(w)}
+const trimMat=mat(0x111923,.42),glassTrim=mat(0x263b4d,.3),chromeMat=new THREE.MeshStandardMaterial({color:0xa9bac8,metalness:.85,roughness:.22});
+const frontGrille=new THREE.Mesh(new THREE.BoxGeometry(.82,.2,.055),trimMat);frontGrille.position.set(0,.66,-1.79);car.add(frontGrille);
+const frontSplitter=new THREE.Mesh(new THREE.BoxGeometry(1.82,.09,.22),trimMat);frontSplitter.position.set(0,.48,-1.78);car.add(frontSplitter);
+const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(1.84,.14,.2),trimMat);rearBumper.position.set(0,.52,1.78);car.add(rearBumper);
+const rearLights=[];for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.15,.07),new THREE.MeshStandardMaterial({color:0x8f1017,emissive:0xff1717,emissiveIntensity:.65}));lamp.position.set(x,.91,1.78);car.add(lamp);rearLights.push(lamp);}
+const sideSkirts=[];for(const x of [-.94,.94]){const skirt=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,2.35),trimMat);skirt.position.set(x,.48,0);car.add(skirt);sideSkirts.push(skirt);}
+const mirrors=[];for(const x of [-.86,.86]){const stem=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.22),trimMat);stem.position.set(x,1.34,-.63);car.add(stem);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.24),glassTrim);mirror.position.set(x*1.08,1.4,-.7);car.add(mirror);mirrors.push(mirror);}
+const spoilerSupports=[];for(const x of [-.57,.57]){const support=new THREE.Mesh(new THREE.BoxGeometry(.09,.28,.12),trimMat);support.position.set(x,1.18,1.42);car.add(support);spoilerSupports.push(support);}
+const spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.72,.1,.38),mat(0x171d28,.32));spoiler.position.set(0,1.34,1.48);car.add(spoiler);
+const frontAccent=[];for(const x of [-.62,.62]){const led=new THREE.Mesh(new THREE.BoxGeometry(.42,.09,.06),new THREE.MeshStandardMaterial({color:0xe8f4ff,emissive:0x9ecfff,emissiveIntensity:1.2}));led.position.set(x,.9,-1.79);car.add(led);frontAccent.push(led);}
 const skidMarks=[];let skidTimer=0;const skidMat=new THREE.MeshBasicMaterial({color:0x111318,transparent:true,opacity:.58});
 function addSkidMarks(){for(const x of [-.82,.82]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.13,.018,1.35),skidMat);mark.position.set(car.position.x+x,.035,4.2);scene.add(mark);skidMarks.push(mark);}while(skidMarks.length>100){const old=skidMarks.shift();scene.remove(old);old.geometry.dispose();}}
 for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.08),mat(0xfff2c4));lamp.position.set(x,.88,-1.78);car.add(lamp)}
