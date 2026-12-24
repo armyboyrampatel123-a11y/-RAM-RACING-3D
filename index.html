@@ -85,6 +85,13 @@ const dashes=[];for(let z=15;z>-480;z-=12){const d=new THREE.Mesh(new THREE.BoxG
 const trackGates=[];let selectedTrack='sprint',trackDistance=1200,checkpointCount=0,nextCheckpoint=1,trackComplete=false;
 for(let i=0;i<4;i++){const gate=new THREE.Group();for(const x of [-5.1,5.1]){const post=new THREE.Mesh(new THREE.BoxGeometry(.28,3.8,.28),mat(0x19d9ff,.25));post.position.set(x,1.9,0);gate.add(post);}const beam=new THREE.Mesh(new THREE.BoxGeometry(10.5,.28,.3),mat(0x19d9ff,.25));beam.position.y=3.8;gate.add(beam);const glow=new THREE.PointLight(0x19d9ff,1.2,9);glow.position.set(0,3.2,0);gate.add(glow);gate.position.z=-95-i*95;scene.add(gate);trackGates.push(gate);}
 const car=new THREE.Group();scene.add(car);
+const showroomStage=new THREE.Group();scene.add(showroomStage);
+const showroomBase=new THREE.Mesh(new THREE.CylinderGeometry(3.35,3.55,.22,64),new THREE.MeshStandardMaterial({color:0x132b40,metalness:.72,roughness:.3}));
+showroomBase.position.set(0,.02,3);showroomBase.receiveShadow=true;showroomStage.add(showroomBase);
+const showroomRing=new THREE.Mesh(new THREE.TorusGeometry(2.85,.035,8,80),new THREE.MeshBasicMaterial({color:0x20cfff}));
+showroomRing.rotation.x=Math.PI/2;showroomRing.position.set(0,.16,3);showroomStage.add(showroomRing);
+const showroomLight=new THREE.PointLight(0x35cfff,2.4,16);showroomLight.position.set(-3.5,4.2,5);scene.add(showroomLight);
+const showroomWarm=new THREE.PointLight(0xff8b45,1.8,13);showroomWarm.position.set(3.5,3,1);scene.add(showroomWarm);
 const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,3.5),mat(0xd92720,.35));body.position.y=.8;body.castShadow=true;car.add(body);
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x172b3d,.25));cabin.position.set(0,1.42,-.25);cabin.castShadow=true;car.add(cabin);
 const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.18,.85),mat(0xf04a32));hood.position.set(0,1.05,-1.22);car.add(hood);
@@ -512,7 +519,7 @@ const achievementStatus=document.querySelector('#achievementStatus');try{if(loca
 
 document.querySelector('#startBtn').onclick=()=>{
  if(crashed){document.querySelector('#podiumResult').style.display='none';countdownToken++;document.querySelector('#raceCountdown').style.display='none';score=0;distance=0;nitro=100;speed=0;raceElapsed=0;resetRaceOpponents();trackComplete=false;checkpointCount=0;nextCheckpoint=1;chooseTrack(selectedTrack);trackGates.forEach((g,i)=>g.position.z=-95-i*95);currentGear=manualMode?1:0;clutchPressed=false;updateGearDisplay();car.position.x=0;traffic.forEach((t,i)=>{if(t.userData.playerFollower){t.position.z=car.position.z+t.userData.followGap;t.position.x=[-3.5,3.5][t.userData.followerIndex];t.userData.overtaking=false;t.userData.overtakeTimer=5+t.userData.followerIndex*4;t.userData.targetLane=t.position.x;}else{t.position.z=-55-i*52;t.position.x=[-3.5,0,3.5][i%3];}});scoreEl.textContent='0';distEl.textContent='0';crashed=false;}
- raceElapsed=0;resetRaceOpponents();resetPoliceChase();updateRacePosition();trackComplete=false;checkpointCount=0;nextCheckpoint=1;document.querySelector('#checkpointHud').textContent='TRACK: '+selectedTrack.toUpperCase()+' · CHECKPOINT 0/4 · 00:00.00';running=false;chooseTrack(selectedTrack);trackGates.forEach((g,i)=>g.position.z=-95-i*95);updateGearDisplay();document.querySelector('#pauseOverlay').style.display='none';document.querySelector('#pauseBtn').style.display='none';document.querySelector('#start').style.display='none';startRaceCountdown();
+ raceElapsed=0;resetRaceOpponents();resetPoliceChase();updateRacePosition();trackComplete=false;checkpointCount=0;nextCheckpoint=1;document.querySelector('#checkpointHud').textContent='TRACK: '+selectedTrack.toUpperCase()+' · CHECKPOINT 0/4 · 00:00.00';running=false;chooseTrack(selectedTrack);trackGates.forEach((g,i)=>g.position.z=-95-i*95);updateGearDisplay();document.querySelector('#pauseOverlay').style.display='none';document.querySelector('#pauseBtn').style.display='none';document.querySelector('#start').style.display='none';showroomStage.visible=false;car.rotation.y=0;car.position.set(0,0,3);startRaceCountdown();
 };
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
@@ -679,7 +686,11 @@ traffic.forEach(t=>{
 scoreEl.textContent=String(score);
 speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);nitroText.textContent=Math.round(nitro);nitroFill.style.width=nitro+'%';
 }
-camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.position.y=THREE.MathUtils.lerp(camera.position.y,5+Math.min(speed,220)*.002,.04);camera.fov=THREE.MathUtils.lerp(camera.fov,65+Math.min(speed,220)*.035,.035);camera.updateProjectionMatrix();camera.lookAt(car.position.x*.25,1,-8);renderer.render(scene,camera)}
+const showroomActive=document.querySelector('#start').style.display!=='none';
+showroomStage.visible=showroomActive;
+if(showroomActive){car.position.set(0,0,3);car.rotation.y+=dt*.34;camera.position.lerp(new THREE.Vector3(5.2,4.1,11.5),.045);camera.fov=48;}
+else{camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.position.y=THREE.MathUtils.lerp(camera.position.y,5+Math.min(speed,220)*.002,.04);camera.fov=THREE.MathUtils.lerp(camera.fov,65+Math.min(speed,220)*.035,.035);}
+camera.updateProjectionMatrix();camera.lookAt(showroomActive?new THREE.Vector3(0,.85,3):new THREE.Vector3(car.position.x*.25,1,-8));renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
