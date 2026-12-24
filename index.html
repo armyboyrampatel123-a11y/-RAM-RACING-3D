@@ -425,10 +425,9 @@ traffic.forEach(t=>{
   if(followerSignal){
    const signalGap=followerSignal.group.position.z-t.position.z;
    const stopLine=followerSignal.group.position.z-7;
-   if(signalGap<34&&t.position.z<stopLine){
-    t.position.z=Math.min(t.position.z,stopLine);
-    t.userData.overtaking=false;
-    t.userData.overtakeTimer=Math.max(t.userData.overtakeTimer,2);
+   if(signalGap<34){
+    t.position.z=signalGap>7?Math.min(t.position.z+move*.82,stopLine):t.position.z+move;
+    if(signalGap<=9){t.userData.overtaking=false;t.userData.overtakeTimer=Math.max(t.userData.overtakeTimer,2);}
    }
   }
   const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;
@@ -475,8 +474,8 @@ traffic.forEach(t=>{
  const approachStep=nearestSignal&&signalGap<34?Math.max(baseTrafficStep,move*1.18):baseTrafficStep;
  if(nearestSignal&&signalGap<34){
   const stopLine=nearestSignal.group.position.z-7;
-  if(t.position.z<stopLine){t.position.z=Math.min(t.position.z+approachStep,stopLine);}
-  else t.position.z+=baseTrafficStep;
+  if(signalGap>7){t.position.z=Math.min(t.position.z+approachStep,stopLine);}
+  else t.position.z+=move;
  }else t.position.z+=baseTrafficStep;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];t.userData.targetLane=t.position.x;t.userData.laneTimer=2+Math.random()*3;const style={bus:[.72,.84,.035,5.5],truck:[.78,.9,.055,4.8],firetruck:[.78,.92,.07,4.5],ambulance:[1.02,1.16,.18,2.9],pickup:[.88,1.02,.13,3.8],police:[1.04,1.18,.2,2.8],car:[.94,1.1,.16,3.4]}[t.userData.kind]||[.9,1.05,.12,4];t.userData.cruiseFactor=style[0]+Math.random()*(style[1]-style[0]);t.userData.laneChangeChance=style[2];t.userData.laneCooldown=style[3];score+=10;t.userData.brakeTimer=2+Math.random()*5;t.userData.brakeHold=0;}
  const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
