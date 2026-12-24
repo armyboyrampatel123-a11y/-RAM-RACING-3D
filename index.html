@@ -42,7 +42,7 @@ let isNight=false;
 function setNightMode(night){isNight=night;scene.background.set(night?0x07101f:0x87b8d8);scene.fog.color.set(night?0x07101f:0x87b8d8);hemi.intensity=night?.35:2;sun.intensity=night?.12:2.2;headlightLamps.forEach(light=>light.intensity=night?7.5:0);tailGlow.intensity=night?1.4:0;streetLights.forEach(g=>{if(g.userData.glow)g.userData.glow.intensity=night?2.1:0;if(g.userData.bulbMat){g.userData.bulbMat.emissive.setHex(night?0xffd47a:0x000000);g.userData.bulbMat.emissiveIntensity=night?1.8:0;}});road.material.roughness=(night||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);document.querySelector('#cycleBtn').textContent=night?'☀️ DAY MODE':'🌙 NIGHT MODE';}
 document.querySelector('#cycleBtn').addEventListener('click',()=>setNightMode(!isNight));
 document.querySelector('#timeBtn').addEventListener('click',()=>setNightMode(!isNight));
-document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');road.material.roughness=(isNight||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);});
+document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;wheelSpray.visible=rainMode;puddles.forEach(p=>p.visible=rainMode);document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');road.material.roughness=(isNight||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);});
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 let rainMode=false;
 const rainCount=420;
@@ -52,6 +52,19 @@ const rainGeo=new THREE.BufferGeometry();
 rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
 const rainMat=new THREE.PointsMaterial({color:0xb9d9f2,size:.12,transparent:true,opacity:.62,depthWrite:false});
 const rainField=new THREE.Points(rainGeo,rainMat);rainField.visible=false;scene.add(rainField);
+// Shallow reflective puddles and wheel spray are enabled only during rain.
+const puddles=[];
+const puddleMat=new THREE.MeshStandardMaterial({color:0x7897a8,metalness:.72,roughness:.12,transparent:true,opacity:.58,depthWrite:false});
+for(let i=0;i<30;i++){
+ const mesh=new THREE.Mesh(new THREE.CircleGeometry(1,18),puddleMat);
+ mesh.rotation.x=-Math.PI/2;mesh.scale.set(.35+Math.random()*.9,1,.55+Math.random()*1.6);
+ mesh.position.set((Math.random()-.5)*10,.028,-Math.random()*480);
+ mesh.visible=false;scene.add(mesh);puddles.push(mesh);
+}
+const sprayCount=84,sprayPositions=new Float32Array(sprayCount*3),sprayGeo=new THREE.BufferGeometry();
+sprayGeo.setAttribute('position',new THREE.BufferAttribute(sprayPositions,3));
+const sprayMat=new THREE.PointsMaterial({color:0xb8d9e8,size:.16,transparent:true,opacity:.72,depthWrite:false});
+const wheelSpray=new THREE.Points(sprayGeo,sprayMat);wheelSpray.visible=false;scene.add(wheelSpray);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(18,500),mat(0x252b32));road.rotation.x=-Math.PI/2;road.position.z=-180;road.receiveShadow=true;scene.add(road);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x527b43));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.position.z=-180;scene.add(ground);
 for(let x of [-5.8,5.8]){const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,500),mat(0xffffff));line.position.set(x,.025,-180);scene.add(line)}
@@ -408,11 +421,18 @@ document.querySelector('#startBtn').onclick=()=>{
 };
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
-if(running){signalClock+=dt;trafficSignals.forEach(s=>{const phase=(signalClock+s.phaseOffset)%16;s.state=phase<7?'red':phase<14?'green':'amber';const active=s.state==='red'?0:s.state==='amber'?1:2;s.bulbs.forEach((m,i)=>m.color.setHex(i===active?[0xff332b,0xffc928,0x36d56b][i]:0x252a30));});if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;}const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}const braking=!!(keys.ArrowDown||keys.s||keys.S);if(braking)speed=Math.max(0,speed-100*dt);brakeLights.forEach(l=>{l.material.emissive.setHex(braking?0xff1800:0x220000);l.material.emissiveIntensity=braking?3.4:(isNight?.9:.5);});tailGlow.intensity=isNight?(braking?3.4:1.1):0;
+if(running){signalClock+=dt;trafficSignals.forEach(s=>{const phase=(signalClock+s.phaseOffset)%16;s.state=phase<7?'red':phase<14?'green':'amber';const active=s.state==='red'?0:s.state==='amber'?1:2;s.bulbs.forEach((m,i)=>m.color.setHex(i===active?[0xff332b,0xffc928,0x36d56b][i]:0x252a30));});if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;
+ wheelSpray.visible=true;const sp=sprayGeo.attributes.position;
+ for(let i=0;i<sprayCount;i++){const side=i%2===0?-1:1;sp.array[i*3]=car.position.x+side*(.82+Math.random()*.5);sp.array[i*3+1]=.08+Math.random()*.62;sp.array[i*3+2]=car.position.z+1.05+Math.random()*1.9;}
+ sp.needsUpdate=true;
+}else{wheelSpray.visible=false;}
+const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}const braking=!!(keys.ArrowDown||keys.s||keys.S);if(braking)speed=Math.max(0,speed-100*dt);brakeLights.forEach(l=>{l.material.emissive.setHex(braking?0xff1800:0x220000);l.material.emissiveIntensity=braking?3.4:(isNight?.9:.5);});tailGlow.intensity=isNight?(braking?3.4:1.1):0;
 smokeClock+=dt;if(smokeClock>.055&&speed>8){smokeClock=0;const i=smokeCursor++%smokeCount;smokePositions[i*3]=car.position.x+(Math.random()-.5)*.24;smokePositions[i*3+1]=.58;smokePositions[i*3+2]=car.position.z+1.9;smokeLife[i]=1;}
 for(let i=0;i<smokeCount;i++){if(smokeLife[i]>0){smokeLife[i]-=dt*1.1;smokePositions[i*3+1]+=dt*.75;smokePositions[i*3]+=(Math.random()-.5)*dt*.22;smokePositions[i*3+2]+=dt*1.8;}}smokeGeo.attributes.position.needsUpdate=true;smokeMat.opacity=speed>8?.32:0;
 indicatorClock+=dt;sirenPhase+=dt;let policeNear=false;traffic.forEach(t=>{const d=Math.abs(t.position.z-car.position.z);if(['police','ambulance','firetruck'].includes(t.userData.kind)){const flash=Math.floor(sirenPhase*6)%2===0;(t.userData.sirenBeacons||[]).forEach((b,i)=>{const colors=t.userData.kind==='ambulance'?[0xff2929,0x2266ff]:t.userData.kind==='firetruck'?[0xff2929,0xffa21c]:[0x2266ff,0xff2929];b.material.color.setHex(flash===(i===0)?colors[i]:0x351b1b);});if(d<48)policeNear=true;}});if(sirenGain&&audioCtx){const sirenActive=soundOn&&running&&policeNear;sirenGain.gain.setTargetAtTime(sirenActive?.055:.0001,audioCtx.currentTime,.12);sirenOsc.frequency.setTargetAtTime(580+Math.sin(sirenPhase*5)*230,audioCtx.currentTime,.08);}trafficHornCooldown-=dt;if(soundOn&&trafficHornCooldown<=0){const nearby=traffic.some(t=>t.userData.kind!=='police'&&Math.abs(t.position.z-car.position.z)<24);if(nearby)playTrafficHorn();trafficHornCooldown=7+Math.random()*9;}const blinkOn=Math.floor(indicatorClock*2.6)%2===0;indicatorLamps.forEach(l=>{const active=indicatorMode===l.side&&blinkOn;l.mesh.material.emissive.setHex(active?0xff9b20:0x000000);l.mesh.material.emissiveIntensity=active?2.5:0;});document.querySelector('#leftSignal').classList.toggle('active',indicatorMode==='left');document.querySelector('#rightSignal').classList.toggle('active',indicatorMode==='right');const move=speed*dt*.42;const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);if(Math.abs(steer)>0&&speed>75){skidTimer+=dt;if(skidTimer>.12){addSkidMarks();skidTimer=0;}}else skidTimer=0;skidMarks.forEach(m=>{m.position.z+=move;if(m.position.z>18){scene.remove(m);m.geometry.dispose();}});while(skidMarks.length&&skidMarks[0].position.z>18)skidMarks.shift();if(soundOn&&engineOsc&&audioCtx){engineOsc.frequency.setTargetAtTime(55+speed*1.25,audioCtx.currentTime,.06);engineGain.gain.setTargetAtTime(speed>0?.025:.006,audioCtx.currentTime,.08);}car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035)*carModels[selectedCar].handling,-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;
 dashes.forEach(d=>{d.position.z+=move;if(d.position.z>12)d.position.z-=492});
+puddles.forEach(p=>{p.position.z+=move;if(p.position.z>14)p.position.z-=492;});
+puddles.forEach(p=>p.visible=rainMode);
 trees.forEach(t=>{t.position.z+=move;if(t.position.z>20)t.position.z-=520});
 cityBuildings.forEach(b=>{b.position.z+=move;if(b.position.z>35)b.position.z-=520;});
 streetLights.forEach(l=>{l.position.z+=move;if(l.position.z>30)l.position.z-=520;});
