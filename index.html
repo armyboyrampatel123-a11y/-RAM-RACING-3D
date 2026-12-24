@@ -20,7 +20,7 @@
 </style>
 </head>
 <body>
-<div id="hud"><div class="brand">RAM RACING <span style="color:#ff642e">3D</span><div class="extra" style="margin-top:8px">NITRO <span id="nitroText">100</span>%</div><div style="width:120px;height:7px;background:#ffffff55;border-radius:8px;overflow:hidden"><div id="nitroFill" style="height:100%;width:100%;background:#25d9ff"></div></div></div><div class="stats">SPEED <span id="speed">0</span> KM/H<br>DISTANCE <span id="distance">0</span> M<br><span class="extra">SCORE <span id="score">0</span></span></div></div>
+<div id="hud"><div class="brand">RAM RACING <span style="color:#ff642e">3D</span><div class="extra" style="margin-top:8px">NITRO <span id="nitroText">100</span>%</div><div style="width:120px;height:7px;background:#ffffff55;border-radius:8px;overflow:hidden"><div id="nitroFill" style="height:100%;width:100%;background:#25d9ff"></div></div></div><div class="stats">SPEED <span id="speed">0</span> KM/H<br>DISTANCE <span id="distance">0</span> M<br><span class="extra">SCORE <span id="score">0</span><br>BEST <span id="bestScore">0</span></span></div></div>
 <div id="hint">W / ↑ accelerate · S / ↓ brake · A D / ← → steer</div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowRight">▶</button></div><button class="nitro" id="nitroBtn">NITRO</button><div class="pad"><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowUp">▲</button></div></div>
 <div id="start"><div class="panel"><h1>RAM RACING <span style="color:#ff642e">3D</span></h1><p>Choose your ride and hit the road.</p><div id="garage" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0"></div><div id="carName" class="small" style="margin:8px 0 14px">Selected: SPORT GT</div><button id="startBtn">START ENGINE</button><p class="small">Prototype 0.2 · Traffic & scoring update</p></div></div>
@@ -70,10 +70,12 @@ selectCar(0);
 const traffic=[];
 function makeTraffic(z,lane){
  const g=new THREE.Group();
- const paint=mat([0x2467d8,0xf2b632,0xeeeeee,0x30343b,0x21a179][Math.floor(Math.random()*5)],.35);
- const shell=new THREE.Mesh(new THREE.BoxGeometry(1.8,.65,3.2),paint);shell.position.y=.78;shell.castShadow=true;g.add(shell);
- const glass=new THREE.Mesh(new THREE.BoxGeometry(1.35,.58,1.35),mat(0x182b3a,.2));glass.position.set(0,1.36,.15);g.add(glass);
- for(const x of [-.95,.95])for(const zz of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.38,zz);g.add(w)}
+ const type=Math.floor(Math.random()*3);
+ const paint=mat([0x2467d8,0xf2b632,0xeeeeee,0x30343b,0x21a179,0xb83b35][Math.floor(Math.random()*6)],.35);
+ const dims=type===0?[1.8,.65,3.2]:type===1?[1.95,.95,3.5]:[2.05,1.05,4.4];
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(...dims),paint);shell.position.y=dims[1]/2+.45;shell.castShadow=true;g.add(shell);
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(type===0?1.35:1.48,type===0?.58:.65,type===2?1.8:1.35),mat(0x182b3a,.2));glass.position.set(0,dims[1]+.78,type===2?-.15:.15);g.add(glass);
+ for(const x of [-.95,.95])for(const zz of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.38,zz);g.add(w)}
  g.position.set(lane,0,z);scene.add(g);traffic.push(g);
 }
 for(let i=0;i<8;i++)makeTraffic(-55-i*52,[-3.5,0,3.5][i%3]);
@@ -83,9 +85,11 @@ const trees=[];for(let z=20;z>-490;z-=13){trees.push(tree(-12-Math.random()*10,z
 const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('.ctrl').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 let running=false,speed=0,distance=0,score=0,crashed=false,nitro=100;
+let bestScore=0;try{bestScore=Number(localStorage.getItem('ramRacingBest')||0)}catch(e){};
+const bestScoreEl=document.querySelector('#bestScore');bestScoreEl.textContent=String(bestScore);
 const speedEl=document.querySelector('#speed'),distEl=document.querySelector('#distance'),scoreEl=document.querySelector('#score'),nitroText=document.querySelector('#nitroText'),nitroFill=document.querySelector('#nitroFill');
 const nitroBtn=document.querySelector('#nitroBtn');nitroBtn.addEventListener('pointerdown',e=>{e.preventDefault();keys.Shift=true;nitroBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>nitroBtn.addEventListener(ev,()=>keys.Shift=false));
-function endRace(){running=false;crashed=true;speed=0;const panel=document.querySelector('#start');panel.style.display='grid';panel.querySelector('h1').innerHTML='RACE OVER';panel.querySelector('p').textContent='Score: '+score+' · Distance: '+Math.floor(distance)+' m';document.querySelector('#startBtn').textContent='RACE AGAIN';}
+function endRace(){running=false;crashed=true;speed=0;if(score>bestScore){bestScore=score;bestScoreEl.textContent=String(bestScore);try{localStorage.setItem('ramRacingBest',String(bestScore))}catch(e){}}const panel=document.querySelector('#start');panel.style.display='grid';panel.querySelector('h1').innerHTML='RACE OVER';panel.querySelector('p').textContent='Score: '+score+' · Distance: '+Math.floor(distance)+' m';document.querySelector('#startBtn').textContent='RACE AGAIN';}
 
 document.querySelector('#startBtn').onclick=()=>{
  if(crashed){score=0;distance=0;nitro=100;car.position.x=0;traffic.forEach((t,i)=>{t.position.z=-55-i*52;t.position.x=[-3.5,0,3.5][i%3]});scoreEl.textContent='0';distEl.textContent='0';crashed=false;}
