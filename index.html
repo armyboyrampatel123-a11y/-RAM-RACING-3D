@@ -50,6 +50,8 @@ document.querySelector('#cycleBtn').addEventListener('click',()=>setNightMode(!i
 document.querySelector('#timeBtn').addEventListener('click',()=>setNightMode(!isNight));
 document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;wheelSpray.visible=rainMode;puddles.forEach(p=>p.visible=rainMode);document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');road.material.roughness=(isNight||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);});
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+// Premium automotive paint: clear coat and controlled metallic flake response.
+const premiumPaint=(color)=>new THREE.MeshPhysicalMaterial({color,metalness:.62,roughness:.2,clearcoat:1,clearcoatRoughness:.12,reflectivity:.9,envMapIntensity:1.15});
 let rainMode=false;
 const rainCount=420;
 const rainPositions=new Float32Array(rainCount*3);
@@ -179,7 +181,7 @@ const frontSplitter=new THREE.Mesh(new THREE.BoxGeometry(1.82,.09,.22),trimMat);
 const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(1.84,.14,.2),trimMat);rearBumper.position.set(0,.52,1.78);car.add(rearBumper);
 const rearLights=[];for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.15,.07),new THREE.MeshStandardMaterial({color:0x8f1017,emissive:0xff1717,emissiveIntensity:.65}));lamp.position.set(x,.91,1.78);car.add(lamp);rearLights.push(lamp);}
 const sideSkirts=[];for(const x of [-.94,.94]){const skirt=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,2.35),trimMat);skirt.position.set(x,.48,0);car.add(skirt);sideSkirts.push(skirt);}
-const mirrors=[];for(const x of [-.86,.86]){const stem=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.22),trimMat);stem.position.set(x,1.34,-.63);car.add(stem);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.24),glassTrim);mirror.position.set(x*1.08,1.4,-.7);car.add(mirror);mirrors.push(mirror);}
+const mirrors=[];const mirrorGlasses=[];const mirrorGlassMat=new THREE.MeshPhysicalMaterial({color:0x8fb8ca,metalness:.92,roughness:.1,clearcoat:1,clearcoatRoughness:.06,reflectivity:1});for(const x of [-.86,.86]){const stem=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.22),trimMat);stem.position.set(x,1.34,-.63);car.add(stem);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.24),glassTrim);mirror.position.set(x*1.08,1.4,-.7);car.add(mirror);mirrors.push(mirror);const mirrorGlass=new THREE.Mesh(new THREE.BoxGeometry(.018,.105,.17),mirrorGlassMat);mirrorGlass.position.set(x*1.19,1.405,-.705);car.add(mirrorGlass);mirrorGlasses.push(mirrorGlass);}
 const spoilerSupports=[];for(const x of [-.57,.57]){const support=new THREE.Mesh(new THREE.BoxGeometry(.09,.28,.12),trimMat);support.position.set(x,1.18,1.42);car.add(support);spoilerSupports.push(support);}
 const spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.72,.1,.38),mat(0x171d28,.32));spoiler.position.set(0,1.34,1.48);car.add(spoiler);
 const spoilerWing=new THREE.Mesh(new THREE.BoxGeometry(1.94,.055,.32),mat(0x252d39,.28));spoilerWing.position.set(0,1.57,1.48);car.add(spoilerWing);
@@ -286,7 +288,7 @@ function selectCar(index){
  selectedWheelStyle=['sport','dark','race'].includes(savedBuild.wheel)?savedBuild.wheel:'sport';
  selectedBodyKit=['street','sport','track'].includes(savedBuild.kit)?savedBuild.kit:'street';
  const m=carModels[index];
- const paint=paintColors[selectedPaint];body.material=mat(paint===undefined?m.body:paint,.35);hood.material=mat(paint===undefined?m.hood:paint,.35);
+ const paint=paintColors[selectedPaint];body.material=premiumPaint(paint===undefined?m.body:paint);hood.material=premiumPaint(paint===undefined?m.hood:paint);
  body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);
  applyWheelStyle(selectedWheelStyle);applyBodyKit(selectedBodyKit);
  document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b.dataset.paint===selectedPaint));
@@ -295,7 +297,7 @@ function selectCar(index){
 }
 document.querySelectorAll('.carPick').forEach(b=>b.addEventListener('click',()=>selectCar(Number(b.dataset.model))));
 selectCar(0);
-document.querySelectorAll('.paintPick').forEach(button=>button.addEventListener('click',()=>{selectedPaint=button.dataset.paint;const color=paintColors[selectedPaint];body.material.color.setHex(color);hood.material.color.setHex(color);document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b===button));updateGarageBuildPreview();}));
+document.querySelectorAll('.paintPick').forEach(button=>button.addEventListener('click',()=>{selectedPaint=button.dataset.paint;const color=paintColors[selectedPaint];body.material=premiumPaint(color);hood.material=premiumPaint(color);document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b===button));updateGarageBuildPreview();}));
 function restoreGarageBuild(){
  let saved=null;try{saved=JSON.parse(localStorage.getItem('ramRacingGarageBuilds')||'null');}catch(e){}
  if(saved&&(saved.version===2||saved.version===3)&&saved.builds&&typeof saved.builds==='object'){garageBuilds=saved.builds;if(saved.version===3&&saved.presets&&typeof saved.presets==='object')garageBuildPresets=saved.presets;}
