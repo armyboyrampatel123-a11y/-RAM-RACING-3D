@@ -414,17 +414,29 @@ roadsideServices.forEach(s=>{s.position.z+=move;if(s.position.z>40)s.position.z-
 roadProps.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 roundaboutTraffic.forEach(v=>{
  const u=v.userData,step=u.speed*dt;
+ // Yield at the entry: circulating traffic already on the ring has priority.
+ const yieldingPhase=u.phase==='approach'||u.phase==='rejoin';
+ let ringTrafficNear=false;
+ if(yieldingPhase){
+  ringTrafficNear=roundaboutTraffic.some(o=>{
+   if(o===v||o.userData.phase!=='circulate')return false;
+   const ahead=(u.entryAngle-o.userData.angle+Math.PI*2)%(Math.PI*2);
+   return ahead<0.95&&o.userData.radius<6.4;
+  });
+ }
+ u.yielding=ringTrafficNear;
+ const approachRate=ringTrafficNear?.55:3.2;
  if(u.phase==='approach'){
-  u.radius=Math.max(5.05,u.radius-step*3.2);
+  u.radius=Math.max(ringTrafficNear?7.35:5.05,u.radius-step*approachRate);
   if(u.radius<=5.05){u.phase='circulate';u.routeProgress=0;u.angle=u.entryAngle;}
  }else if(u.phase==='circulate'){
   const arcStep=step/5.05;u.angle+=arcStep;u.routeProgress+=arcStep;
   if(u.routeProgress>=u.routeDistance){u.angle=u.exitAngle;u.phase='exit';}
  }else if(u.phase==='exit'){
   u.radius=Math.min(9.5,u.radius+step*3.2);
-  if(u.radius>=9.5){u.phase='rejoin';u.entryAngle=u.exitAngle;u.exitAngle=u.entryAngle+[Math.PI/2,Math.PI,Math.PI*1.5][Math.floor(Math.random()*3)];u.routeDistance=u.exitAngle-u.entryAngle;u.angle=u.entryAngle;}
+  if(u.radius>=9.5){u.phase='rejoin';u.entryAngle=u.exitAngle;u.exitAngle=u.entryAngle+[Math.PI/2,Math.PI,Math.PI*1.5][Math.floor(Math.random()*3)];u.routeDistance=(u.exitAngle-u.entryAngle+Math.PI*2)%(Math.PI*2);u.angle=u.entryAngle;}
  }else{
-  u.radius=Math.max(5.05,u.radius-step*3.2);
+  u.radius=Math.max(ringTrafficNear?7.35:5.05,u.radius-step*approachRate);
   if(u.radius<=5.05){u.phase='circulate';u.routeProgress=0;}
  }
  const a=u.angle,r=u.radius;v.position.x=Math.cos(a)*r;v.position.z=Math.sin(a)*r;v.rotation.y=-a-Math.PI/2;
