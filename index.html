@@ -134,6 +134,14 @@ function makeTraffic(z,lane){
  g.position.set(lane,0,z);scene.add(g);traffic.push(g);
 }
 for(let i=0;i<8;i++)makeTraffic(-55-i*52,[-3.5,0,3.5][i%3]);
+// Two background traffic cars follow at a safe gap behind the player.
+for(let i=0;i<2;i++){
+ makeTraffic(24+i*17,i===0?-3.5:3.5);
+ const follower=traffic[traffic.length-1];
+ follower.userData.playerFollower=true;
+ follower.userData.followGap=19+i*17;
+ follower.userData.followerIndex=i;
+}
 
 function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.24*s,1.5*s,7),mat(0x60432b));trunk.position.y=.75*s;g.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05*s,2.8*s,8),mat(0x285d38));crown.position.y=2.4*s;crown.castShadow=true;g.add(crown);g.position.set(x,0,z);scene.add(g);return g}
 const trees=[];for(let z=20;z>-490;z-=13){trees.push(tree(-12-Math.random()*10,z,.8+Math.random()*.7));trees.push(tree(12+Math.random()*10,z,.8+Math.random()*.7))}
@@ -360,7 +368,7 @@ const nitroBtn=document.querySelector('#nitroBtn');nitroBtn.addEventListener('po
 function endRace(){running=false;crashed=true;speed=0;if(score>bestScore){bestScore=score;bestScoreEl.textContent=String(bestScore);try{localStorage.setItem('ramRacingBest',String(bestScore))}catch(e){}}const panel=document.querySelector('#start');panel.style.display='grid';panel.querySelector('h1').innerHTML='RACE OVER';panel.querySelector('p').textContent='Score: '+score+' · Distance: '+Math.floor(distance)+' m';document.querySelector('#startBtn').textContent='RACE AGAIN';}
 
 document.querySelector('#startBtn').onclick=()=>{
- if(crashed){score=0;distance=0;nitro=100;car.position.x=0;traffic.forEach((t,i)=>{t.position.z=-55-i*52;t.position.x=[-3.5,0,3.5][i%3]});scoreEl.textContent='0';distEl.textContent='0';crashed=false;}
+ if(crashed){score=0;distance=0;nitro=100;car.position.x=0;traffic.forEach((t,i)=>{if(t.userData.playerFollower){t.position.z=car.position.z+t.userData.followGap;t.position.x=[-3.5,3.5][t.userData.followerIndex];}else{t.position.z=-55-i*52;t.position.x=[-3.5,0,3.5][i%3];}});scoreEl.textContent='0';distEl.textContent='0';crashed=false;}
  running=true;document.querySelector('#start').style.display='none';
 };
 const clock=new THREE.Clock();
@@ -382,6 +390,16 @@ desertProps.forEach(d=>{d.position.z+=move;if(d.position.z>30)d.position.z-=520;
 Object.values(themedProps).flat().forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 traffic.forEach(t=>{
  t.userData.brakeTimer-=dt;if(t.userData.brakeTimer<=0&&t.userData.brakeHold<=0){t.userData.brakeHold=.55+Math.random()*.65;t.userData.brakeTimer=4+Math.random()*8;}const trafficBraking=t.userData.brakeHold>0;if(trafficBraking)t.userData.brakeHold=Math.max(0,t.userData.brakeHold-dt);t.userData.brakeLamps.forEach(l=>{l.material.emissive.setHex(trafficBraking?0xff1800:0x220000);l.material.emissiveIntensity=trafficBraking?2.4:.35;});
+ if(t.userData.playerFollower){
+  // Keep follower cars behind the player and smoothly match the player's lane.
+  const desiredLane=[-3.5,3.5][t.userData.followerIndex];
+  t.position.x=THREE.MathUtils.lerp(t.position.x,desiredLane,Math.min(1,dt*.9));
+  t.position.z=THREE.MathUtils.lerp(t.position.z,car.position.z+t.userData.followGap,Math.min(1,dt*1.8));
+  const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;
+  const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
+  if(Math.abs(t.position.z-car.position.z)<halfLength&&Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
+  return;
+ }
  // Traffic notices the player's car ahead and yields into a clear lane.
  const playerGap=car.position.z-t.position.z;
  const playerInPath=playerGap>1.5&&playerGap<23&&Math.abs(t.position.x-car.position.x)<1.55;
