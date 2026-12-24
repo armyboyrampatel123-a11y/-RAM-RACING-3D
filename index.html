@@ -106,6 +106,23 @@ const showroomWarm=new THREE.PointLight(0xff8b45,1.8,13);showroomWarm.position.s
 const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,3.5),mat(0xd92720,.35));body.position.y=.8;body.castShadow=true;car.add(body);
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x172b3d,.25));cabin.position.set(0,1.42,-.25);cabin.castShadow=true;car.add(cabin);
 cabin.material.transparent=true;cabin.material.opacity=.24;cabin.material.depthWrite=false;
+// Open-top convertible bodywork: low rear tonneau, framed windscreen and twin roll hoops.
+const convertibleDetails=new THREE.Group();car.add(convertibleDetails);
+const convertibleTrim=new THREE.MeshStandardMaterial({color:0x263442,metalness:.82,roughness:.24});
+const convertibleGlass=new THREE.MeshPhysicalMaterial({color:0x9ed9ef,transparent:true,opacity:.28,metalness:.18,roughness:.12,clearcoat:1,depthWrite:false});
+const windscreen=new THREE.Mesh(new THREE.BoxGeometry(1.34,.055,.72),convertibleGlass);
+windscreen.position.set(0,1.63,-.92);windscreen.rotation.x=-.24;convertibleDetails.add(windscreen);
+for(const x of [-.69,.69]){
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.055,.72,.07),convertibleTrim);
+ post.position.set(x,1.58,-.91);post.rotation.x=-.24;convertibleDetails.add(post);
+ const hoop=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,20,Math.PI),convertibleTrim);
+ hoop.rotation.z=Math.PI;hoop.position.set(x*.72,1.55,.28);convertibleDetails.add(hoop);
+}
+const tonneau=new THREE.Mesh(new THREE.BoxGeometry(1.38,.12,.68),premiumPaint(0x252d38));
+tonneau.position.set(0,1.18,.58);convertibleDetails.add(tonneau);
+const tonneauLine=new THREE.Mesh(new THREE.BoxGeometry(1.22,.018,.035),convertibleTrim);
+tonneauLine.position.set(0,1.25,.55);convertibleDetails.add(tonneauLine);
+convertibleDetails.visible=false;
 const interiorMat=mat(0x151b24,.88),seatMat=mat(0x252d38,.82),stitchMat=mat(0x9b3030,.55),displayMat=new THREE.MeshStandardMaterial({color:0x142b39,emissive:0x087da8,emissiveIntensity:.65,roughness:.28});
 const dashboard=new THREE.Mesh(new THREE.BoxGeometry(1.3,.2,.34),interiorMat);dashboard.position.set(0,1.22,-.83);car.add(dashboard);
 const dashScreen=new THREE.Mesh(new THREE.BoxGeometry(.36,.13,.025),displayMat);dashScreen.position.set(0,1.34,-.88);car.add(dashScreen);
@@ -336,7 +353,8 @@ const carModels=[
  {name:'DRIFT Z',short:'DRIFT',body:0xe34b91,hood:0xff8dc1,bodyScale:[1.04,.98,1.02],cabinScale:[.98,.96,1],max:195,accel:74,handling:1.42},
  {name:'DESERT X',short:'DESERT',body:0xb97835,hood:0xe5b16b,bodyScale:[1.1,1.08,1.12],cabinScale:[1.08,1.1,1.08],max:178,accel:62,handling:.98},
  {name:'VIPER GT',short:'VIPER',body:0xb9c3ce,hood:0xf4f7fa,bodyScale:[1.02,.94,1.1],cabinScale:[.94,.9,.96],max:220,accel:78,handling:1.16},
- {name:'NIGHTFALL',short:'NIGHT',body:0x343b50,hood:0x68738e,bodyScale:[1.06,1,1.06],cabinScale:[1.02,1,1.02],max:200,accel:70,handling:1.05}
+ {name:'NIGHTFALL',short:'NIGHT',body:0x343b50,hood:0x68738e,bodyScale:[1.06,1,1.06],cabinScale:[1.02,1,1.02],max:200,accel:70,handling:1.05},
+ {name:'OPEN SKY GT',short:'CONVERTIBLE',body:0x1c8da5,hood:0x55d5e8,bodyScale:[1.02,.98,1.04],cabinScale:[1,1,1],max:215,accel:80,handling:1.2,convertible:true}
 ];
 document.querySelector('#garage').innerHTML=carModels.map((m,i)=>'<button class="carPick" data-model="'+i+'">'+m.short+'</button>').join('');
 let selectedCar=0;let selectedPaint='default';let garageBuilds={};let garageBuildPresets={};window.garageBuildReady=false;
@@ -351,7 +369,7 @@ function selectCar(index){
  selectedBodyKit=['street','sport','track'].includes(savedBuild.kit)?savedBuild.kit:'street';
  const m=carModels[index];
  const paint=paintColors[selectedPaint];body.material=premiumPaint(paint===undefined?m.body:paint);hood.material=premiumPaint(paint===undefined?m.hood:paint);
- body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);
+ body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);cabin.visible=!m.convertible;convertibleDetails.visible=!!m.convertible;
  applyWheelStyle(selectedWheelStyle);applyBodyKit(selectedBodyKit);
  document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b.dataset.paint===selectedPaint));
  document.querySelector('#carName').textContent='Selected: '+m.name;const stats=[['TOP SPEED',m.max,230,String(m.max)],['ACCEL.',m.accel,90,String(m.accel)],['HANDLING',m.handling,1.5,m.handling.toFixed(2)]];document.querySelector('#carStats').innerHTML=stats.map(([label,value,max,display])=>'<div class="carStat"><span>'+label+'</span><div class="carStatTrack"><div class="carStatFill" style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></div></div><span class="carStatValue">'+display+'</span></div>').join('');
