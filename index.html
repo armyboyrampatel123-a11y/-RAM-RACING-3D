@@ -35,7 +35,17 @@ const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-25,40,20);s
 let isNight=false;
 function setNightMode(night){isNight=night;scene.background.set(night?0x07101f:0x87b8d8);scene.fog.color.set(night?0x07101f:0x87b8d8);hemi.intensity=night?.35:2;sun.intensity=night?.12:2.2;headlightLamps.forEach(light=>light.intensity=night?5.5:0);tailGlow.intensity=night?1.2:0;document.querySelector('#cycleBtn').textContent=night?'☀️ DAY MODE':'🌙 NIGHT MODE';}
 document.querySelector('#cycleBtn').addEventListener('click',()=>setNightMode(!isNight));
+document.querySelector('#timeBtn').addEventListener('click',()=>setNightMode(!isNight));
+document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');});
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+let rainMode=false;
+const rainCount=420;
+const rainPositions=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*36;rainPositions[i*3+1]=Math.random()*24;rainPositions[i*3+2]=-Math.random()*110;}
+const rainGeo=new THREE.BufferGeometry();
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rainMat=new THREE.PointsMaterial({color:0xb9d9f2,size:.12,transparent:true,opacity:.62,depthWrite:false});
+const rainField=new THREE.Points(rainGeo,rainMat);rainField.visible=false;scene.add(rainField);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(18,500),mat(0x252b32));road.rotation.x=-Math.PI/2;road.position.z=-180;road.receiveShadow=true;scene.add(road);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x527b43));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.position.z=-180;scene.add(ground);
 for(let x of [-5.8,5.8]){const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,500),mat(0xffffff));line.position.set(x,.025,-180);scene.add(line)}
