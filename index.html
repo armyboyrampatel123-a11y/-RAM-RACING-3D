@@ -39,10 +39,10 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 const hemi=new THREE.HemisphereLight(0xffffff,0x52616a,2);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-25,40,20);sun.castShadow=true;scene.add(sun);
 let isNight=false;
-function setNightMode(night){isNight=night;scene.background.set(night?0x07101f:0x87b8d8);scene.fog.color.set(night?0x07101f:0x87b8d8);hemi.intensity=night?.35:2;sun.intensity=night?.12:2.2;headlightLamps.forEach(light=>light.intensity=night?7.5:0);tailGlow.intensity=night?1.4:0;document.querySelector('#cycleBtn').textContent=night?'☀️ DAY MODE':'🌙 NIGHT MODE';}
+function setNightMode(night){isNight=night;scene.background.set(night?0x07101f:0x87b8d8);scene.fog.color.set(night?0x07101f:0x87b8d8);hemi.intensity=night?.35:2;sun.intensity=night?.12:2.2;headlightLamps.forEach(light=>light.intensity=night?7.5:0);tailGlow.intensity=night?1.4:0;streetLights.forEach(g=>{if(g.userData.glow)g.userData.glow.intensity=night?2.1:0;if(g.userData.bulbMat){g.userData.bulbMat.emissive.setHex(night?0xffd47a:0x000000);g.userData.bulbMat.emissiveIntensity=night?1.8:0;}});road.material.roughness=(night||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);document.querySelector('#cycleBtn').textContent=night?'☀️ DAY MODE':'🌙 NIGHT MODE';}
 document.querySelector('#cycleBtn').addEventListener('click',()=>setNightMode(!isNight));
 document.querySelector('#timeBtn').addEventListener('click',()=>setNightMode(!isNight));
-document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');});
+document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');road.material.roughness=(isNight||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);});
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 let rainMode=false;
 const rainCount=420;
@@ -174,8 +174,8 @@ function streetLamp(x,z){
  const g=new THREE.Group();
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,5.5,8),mat(0x343d48));pole.position.y=2.75;g.add(pole);
  const arm=new THREE.Mesh(new THREE.BoxGeometry(.95,.09,.09),mat(0x343d48));arm.position.set(x<0?.42:-.42,5.35,0);g.add(arm);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshBasicMaterial({color:0xffe6a0}));bulb.position.set(x<0?.82:-.82,5.25,0);g.add(bulb);
- const glow=new THREE.PointLight(0xffd995,0,13);glow.position.copy(bulb.position);g.add(glow);g.position.set(x,0,z);scene.add(g);streetLights.push(g);
+ const bulbMat=new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0x000000,emissiveIntensity:0,roughness:.35});const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),bulbMat);bulb.position.set(x<0?.82:-.82,5.25,0);g.add(bulb);
+ const glow=new THREE.PointLight(0xffd995,isNight?2.1:0,15);glow.position.copy(bulb.position);g.add(glow);g.userData.glow=glow;g.userData.bulbMat=bulbMat;g.position.set(x,0,z);scene.add(g);streetLights.push(g);
 }
 for(let z=8;z>-470;z-=42){streetLamp(-7.3,z);streetLamp(7.3,z-20);}
 const roadsideServices=[];
@@ -363,7 +363,7 @@ function chooseMap(map){
  traffic.forEach((vehicle,i)=>{if(vehicle.userData.shell)vehicle.userData.shell.material.color.setHex(palette[i%palette.length]);});
  Object.entries(themedProps).forEach(([kind,items])=>items.forEach(item=>item.visible=kind===map));
  road.material.color.setHex(setting.road);
- road.material.roughness=map==='desert'?.96:map==='mountain'?.9:.8;
+ road.material.roughness=(isNight||rainMode)?.28:(map==='desert'?.96:map==='mountain'?.9:.8);
  rainMat.color.setHex(setting.rain);
  rainMat.opacity=setting.rainOpacity;
  scene.fog.near=map==='desert'?35:map==='mountain'?28:70;
