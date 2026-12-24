@@ -817,11 +817,21 @@ for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.72,.
 const heliBeacon=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:0xff3434}));heliBeacon.position.set(0,.62,.15);helicopter.add(heliBeacon);
 const heliSpot=new THREE.SpotLight(0xfff0c4,1.8,24,Math.PI/8,.45,1.5);heliSpot.position.set(0,-.12,-.65);heliSpot.target.position.set(0,-5,-5);helicopter.add(heliSpot,heliSpot.target);
 helicopter.position.set(8,13,-26);helicopter.rotation.y=-.18;
+const heliNavRed=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshBasicMaterial({color:0xff3030}));
+heliNavRed.position.set(-.56,.08,.05);helicopter.add(heliNavRed);
+const heliNavGreen=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshBasicMaterial({color:0x35ff9a}));
+heliNavGreen.position.set(.56,.08,.05);helicopter.add(heliNavGreen);
 let helicopterRotorAngle=0,helicopterBeaconClock=0;
 function updateHelicopter(dt){
  helicopterRotorAngle+=dt*25;heliRotor.rotation.y=helicopterRotorAngle;heliTailRotor.rotation.z=-helicopterRotorAngle*1.7;
- helicopterBeaconClock+=dt;heliBeacon.material.color.setHex(Math.floor(helicopterBeaconClock*3)%2?0xff3434:0xffd36b);
+ helicopterBeaconClock+=dt;const beaconOn=Math.floor(helicopterBeaconClock*3)%2===0;heliBeacon.material.color.setHex(beaconOn?0xff3434:0xffd36b);
+ heliNavRed.material.opacity=beaconOn?1:.3;heliNavGreen.material.opacity=beaconOn?1:.3;
+ heliSpot.intensity=isNight?2.8:1.15;
+ heliSpot.target.position.x=Math.sin(helicopterBeaconClock*.42)*5;
+ heliSpot.target.position.y=-8;heliSpot.target.position.z=-9;
+ helicopter.position.x=8+Math.sin(helicopterBeaconClock*.24)*2.2;
  helicopter.position.y=13+Math.sin(helicopterBeaconClock*1.15)*.22;
+ helicopter.rotation.z=Math.sin(helicopterBeaconClock*.42)*.025;
  if(running){helicopter.position.z-=dt*(3+speed*.035);if(helicopter.position.z<-75)helicopter.position.z=34;}
 }
 const clock=new THREE.Clock();
