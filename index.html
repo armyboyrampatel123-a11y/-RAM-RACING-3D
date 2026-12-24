@@ -180,6 +180,38 @@ const frontGrille=new THREE.Mesh(new THREE.BoxGeometry(.82,.2,.055),trimMat);fro
 const frontSplitter=new THREE.Mesh(new THREE.BoxGeometry(1.82,.09,.22),trimMat);frontSplitter.position.set(0,.48,-1.78);car.add(frontSplitter);
 const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(1.84,.14,.2),trimMat);rearBumper.position.set(0,.52,1.78);car.add(rearBumper);
 const rearLights=[];for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.15,.07),new THREE.MeshStandardMaterial({color:0x8f1017,emissive:0xff1717,emissiveIntensity:.65}));lamp.position.set(x,.91,1.78);car.add(lamp);rearLights.push(lamp);}
+// Premium rear signature: segmented LED light bars, reverse lamps and twin exhaust tips.
+const rearLedMat=new THREE.MeshStandardMaterial({color:0xff2638,emissive:0xff1028,emissiveIntensity:1.35,roughness:.22});
+const rearLedBars=[];
+for(const side of [-1,1]){
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.035),rearLedMat);
+ bar.position.set(side*.62,.99,1.824);car.add(bar);rearLedBars.push(bar);
+ for(let n=0;n<3;n++){
+  const segment=new THREE.Mesh(new THREE.BoxGeometry(.105,.065,.04),new THREE.MeshBasicMaterial({color:0xff5260}));
+  segment.position.set(side*(.47+n*.15),.91,1.826);car.add(segment);
+ }
+}
+const reverseLampMat=new THREE.MeshStandardMaterial({color:0xe8f5ff,emissive:0x9fcfff,emissiveIntensity:.45,roughness:.18});
+const reverseLamps=[];
+for(const x of [-.2,.2]){
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.035),reverseLampMat);
+ lamp.position.set(x,.72,1.824);car.add(lamp);reverseLamps.push(lamp);
+}
+const exhaustTips=[];
+const exhaustOuterMat=new THREE.MeshStandardMaterial({color:0x778896,metalness:.96,roughness:.18});
+const exhaustInnerMat=new THREE.MeshStandardMaterial({color:0x111820,metalness:.55,roughness:.4});
+for(const x of [-.62,.62]){
+ const tip=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.22,20),exhaustOuterMat);
+ tip.rotation.x=Math.PI/2;tip.position.set(x,.48,1.91);car.add(tip);exhaustTips.push(tip);
+ const inner=new THREE.Mesh(new THREE.CylinderGeometry(.072,.08,.012,20),exhaustInnerMat);
+ inner.rotation.x=Math.PI/2;inner.position.set(x,.48,2.026);car.add(inner);
+}
+const diffuserFins=[];
+for(let n=-2;n<=2;n++){
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.045,.17,.34),trimMat);
+ fin.position.set(n*.27,.42,1.82);car.add(fin);diffuserFins.push(fin);
+}
+
 const sideSkirts=[];for(const x of [-.94,.94]){const skirt=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,2.35),trimMat);skirt.position.set(x,.48,0);car.add(skirt);sideSkirts.push(skirt);}
 // Refined side profile: subtle door shut-lines, flush handles and rear-quarter vents.
 const doorSeamMat=new THREE.MeshStandardMaterial({color:0x101923,metalness:.35,roughness:.62});
