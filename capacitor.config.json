@@ -1,0 +1,8 @@
+{
+  "appId": "com.rampatel.ramracing",
+  "appName": "RAM RACING 3D",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
