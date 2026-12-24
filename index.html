@@ -181,6 +181,28 @@ const frontSplitter=new THREE.Mesh(new THREE.BoxGeometry(1.82,.09,.22),trimMat);
 const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(1.84,.14,.2),trimMat);rearBumper.position.set(0,.52,1.78);car.add(rearBumper);
 const rearLights=[];for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.15,.07),new THREE.MeshStandardMaterial({color:0x8f1017,emissive:0xff1717,emissiveIntensity:.65}));lamp.position.set(x,.91,1.78);car.add(lamp);rearLights.push(lamp);}
 const sideSkirts=[];for(const x of [-.94,.94]){const skirt=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,2.35),trimMat);skirt.position.set(x,.48,0);car.add(skirt);sideSkirts.push(skirt);}
+// Refined side profile: subtle door shut-lines, flush handles and rear-quarter vents.
+const doorSeamMat=new THREE.MeshStandardMaterial({color:0x101923,metalness:.35,roughness:.62});
+const doorSeams=[];
+for(const side of [-1,1]){
+ const seamFront=new THREE.Mesh(new THREE.BoxGeometry(.014,.42,.018),doorSeamMat);
+ seamFront.position.set(side*.958,.81,-.42);car.add(seamFront);doorSeams.push(seamFront);
+ const seamRear=new THREE.Mesh(new THREE.BoxGeometry(.014,.42,.018),doorSeamMat);
+ seamRear.position.set(side*.958,.81,.78);car.add(seamRear);doorSeams.push(seamRear);
+ const handleBase=new THREE.Mesh(new THREE.BoxGeometry(.035,.075,.3),new THREE.MeshStandardMaterial({color:0x18232d,metalness:.82,roughness:.22}));
+ handleBase.position.set(side*.972,.99,-.18);car.add(handleBase);
+ const handleGrip=new THREE.Mesh(new THREE.BoxGeometry(.018,.022,.19),chromeMat);
+ handleGrip.position.set(side*.994,1.005,-.18);car.add(handleGrip);
+ const quarterVent=new THREE.Mesh(new THREE.BoxGeometry(.035,.19,.42),new THREE.MeshStandardMaterial({color:0x111a23,metalness:.7,roughness:.3}));
+ quarterVent.position.set(side*.967,.76,1.12);car.add(quarterVent);
+ for(let n=0;n<3;n++){
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.018,.018,.34),chromeMat);
+  fin.position.set(side*.991,.69+n*.065,1.12);car.add(fin);
+ }
+ const lowerAccent=new THREE.Mesh(new THREE.BoxGeometry(.025,.045,1.95),new THREE.MeshStandardMaterial({color:0x6d8292,metalness:.9,roughness:.2}));
+ lowerAccent.position.set(side*.982,.52,.03);car.add(lowerAccent);
+}
+
 const mirrors=[];const mirrorGlasses=[];const mirrorGlassMat=new THREE.MeshPhysicalMaterial({color:0x8fb8ca,metalness:.92,roughness:.1,clearcoat:1,clearcoatRoughness:.06,reflectivity:1});for(const x of [-.86,.86]){const stem=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.22),trimMat);stem.position.set(x,1.34,-.63);car.add(stem);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.24),glassTrim);mirror.position.set(x*1.08,1.4,-.7);car.add(mirror);mirrors.push(mirror);const mirrorGlass=new THREE.Mesh(new THREE.BoxGeometry(.018,.105,.17),mirrorGlassMat);mirrorGlass.position.set(x*1.19,1.405,-.705);car.add(mirrorGlass);mirrorGlasses.push(mirrorGlass);}
 const spoilerSupports=[];for(const x of [-.57,.57]){const support=new THREE.Mesh(new THREE.BoxGeometry(.09,.28,.12),trimMat);support.position.set(x,1.18,1.42);car.add(support);spoilerSupports.push(support);}
 const spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.72,.1,.38),mat(0x171d28,.32));spoiler.position.set(0,1.34,1.48);car.add(spoiler);
