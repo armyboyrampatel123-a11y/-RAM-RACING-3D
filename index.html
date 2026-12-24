@@ -23,7 +23,7 @@
 <div id="hud"><div class="brand">RAM RACING <span style="color:#ff642e">3D</span><div class="extra" style="margin-top:8px">NITRO <span id="nitroText">100</span>%</div><div style="width:120px;height:7px;background:#ffffff55;border-radius:8px;overflow:hidden"><div id="nitroFill" style="height:100%;width:100%;background:#25d9ff"></div></div></div><div class="stats">SPEED <span id="speed">0</span> KM/H<br>DISTANCE <span id="distance">0</span> M<br><span class="extra">SCORE <span id="score">0</span></span></div></div>
 <div id="hint">W / ↑ accelerate · S / ↓ brake · A D / ← → steer</div>
 <div id="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowRight">▶</button></div><button class="nitro" id="nitroBtn">NITRO</button><div class="pad"><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowUp">▲</button></div></div>
-<div id="start"><div class="panel"><h1>RAM RACING <span style="color:#ff642e">3D</span></h1><p>Choose your ride and hit the road.</p><div id="garage" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0"><button class="carPick" data-model="0">SPORT</button><button class="carPick" data-model="1">MUSCLE</button><button class="carPick" data-model="2">SUV</button></div><div id="carName" class="small" style="margin:8px 0 14px">Selected: SPORT GT</div><button id="startBtn">START ENGINE</button><p class="small">Prototype 0.2 · Traffic & scoring update</p></div></div>
+<div id="start"><div class="panel"><h1>RAM RACING <span style="color:#ff642e">3D</span></h1><p>Choose your ride and hit the road.</p><div id="garage" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0"></div><div id="carName" class="small" style="margin:8px 0 14px">Selected: SPORT GT</div><button id="startBtn">START ENGINE</button><p class="small">Prototype 0.2 · Traffic & scoring update</p></div></div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -45,16 +45,24 @@ const wheels=[];for(const x of [-1,1])for(const z of [-1.1,1.1]){const w=new THR
 for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.08),mat(0xfff2c4));lamp.position.set(x,.88,-1.78);car.add(lamp)}
 car.position.set(0,0,3);
 const carModels=[
- {name:'SPORT GT',body:0xd92720,hood:0xf04a32,bodyScale:[1,1,1],cabinScale:[1,1,1]},
- {name:'MUSCLE V8',body:0x2467d8,hood:0x48a2ff,bodyScale:[1.08,1.04,1.06],cabinScale:[1.04,1.03,1.02]},
- {name:'RANGER SUV',body:0x23845b,hood:0x38b77c,bodyScale:[1.12,1.14,1.08],cabinScale:[1.12,1.18,1.12]}
+ {name:'SPORT GT',short:'SPORT',body:0xd92720,hood:0xf04a32,bodyScale:[1,1,1],cabinScale:[1,1,1],max:190,accel:72,handling:1.12},
+ {name:'MUSCLE V8',short:'MUSCLE',body:0x2467d8,hood:0x48a2ff,bodyScale:[1.08,1.04,1.06],cabinScale:[1.04,1.03,1.02],max:210,accel:66,handling:.91},
+ {name:'RANGER SUV',short:'SUV',body:0x23845b,hood:0x38b77c,bodyScale:[1.12,1.14,1.08],cabinScale:[1.12,1.18,1.12],max:170,accel:58,handling:.86},
+ {name:'HYPER X',short:'HYPER',body:0x9b42d6,hood:0xd58cff,bodyScale:[.98,.92,1.08],cabinScale:[.9,.88,.92],max:230,accel:82,handling:1.18},
+ {name:'RALLY R',short:'RALLY',body:0xe6a51b,hood:0xffd45c,bodyScale:[1.02,1.02,1.02],cabinScale:[1,1.08,.98],max:185,accel:76,handling:1.28},
+ {name:'ELECTRA',short:'ELECTRIC',body:0x17a9b8,hood:0x61efff,bodyScale:[1.02,.96,1.04],cabinScale:[1.02,.96,1],max:205,accel:88,handling:1.08},
+ {name:'DRIFT Z',short:'DRIFT',body:0xe34b91,hood:0xff8dc1,bodyScale:[1.04,.98,1.02],cabinScale:[.98,.96,1],max:195,accel:74,handling:1.42},
+ {name:'DESERT X',short:'DESERT',body:0xb97835,hood:0xe5b16b,bodyScale:[1.1,1.08,1.12],cabinScale:[1.08,1.1,1.08],max:178,accel:62,handling:.98},
+ {name:'VIPER GT',short:'VIPER',body:0xb9c3ce,hood:0xf4f7fa,bodyScale:[1.02,.94,1.1],cabinScale:[.94,.9,.96],max:220,accel:78,handling:1.16},
+ {name:'NIGHTFALL',short:'NIGHT',body:0x343b50,hood:0x68738e,bodyScale:[1.06,1,1.06],cabinScale:[1.02,1,1.02],max:200,accel:70,handling:1.05}
 ];
+document.querySelector('#garage').innerHTML=carModels.map((m,i)=>'<button class="carPick" data-model="'+i+'">'+m.short+'</button>').join('');
 let selectedCar=0;
 function selectCar(index){
  selectedCar=index;const m=carModels[index];
  body.material=mat(m.body,.35);hood.material=mat(m.hood,.35);
  body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);
- document.querySelector('#carName').textContent='Selected: '+m.name;
+ document.querySelector('#carName').textContent='Selected: '+m.name+' · TOP SPEED '+m.max+' KM/H · HANDLING '+m.handling.toFixed(2);
  document.querySelectorAll('.carPick').forEach(b=>b.classList.toggle('active',Number(b.dataset.model)===index));
 }
 document.querySelectorAll('.carPick').forEach(b=>b.addEventListener('click',()=>selectCar(Number(b.dataset.model))));
@@ -85,8 +93,8 @@ document.querySelector('#startBtn').onclick=()=>{
 };
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
-if(running){const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(180,speed+65*dt);else speed=Math.max(0,speed-15*dt)}if(keys.ArrowDown||keys.s||keys.S)speed=Math.max(0,speed-100*dt);
-const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035),-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;const move=speed*dt*.42;
+if(running){const boosting=(keys.Shift||keys.shift)&&nitro>0&&speed>25;if(boosting){nitro=Math.max(0,nitro-34*dt);speed=Math.min(240,speed+115*dt)}else{nitro=Math.min(100,nitro+12*dt);if(keys.ArrowUp||keys.w||keys.W)speed=Math.min(carModels[selectedCar].max,speed+carModels[selectedCar].accel*dt);else speed=Math.max(0,speed-15*dt)}if(keys.ArrowDown||keys.s||keys.S)speed=Math.max(0,speed-100*dt);
+const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035)*carModels[selectedCar].handling,-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;const move=speed*dt*.42;
 dashes.forEach(d=>{d.position.z+=move;if(d.position.z>12)d.position.z-=492});
 trees.forEach(t=>{t.position.z+=move;if(t.position.z>20)t.position.z-=520});
 traffic.forEach(t=>{
