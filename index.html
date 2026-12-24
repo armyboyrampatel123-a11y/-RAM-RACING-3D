@@ -103,6 +103,35 @@ for(let i=0;i<8;i++)makeTraffic(-55-i*52,[-3.5,0,3.5][i%3]);
 
 function tree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.24*s,1.5*s,7),mat(0x60432b));trunk.position.y=.75*s;g.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05*s,2.8*s,8),mat(0x285d38));crown.position.y=2.4*s;crown.castShadow=true;g.add(crown);g.position.set(x,0,z);scene.add(g);return g}
 const trees=[];for(let z=20;z>-490;z-=13){trees.push(tree(-12-Math.random()*10,z,.8+Math.random()*.7));trees.push(tree(12+Math.random()*10,z,.8+Math.random()*.7))}
+const cityBuildings=[];
+const streetLights=[];
+function building(x,z,w,h,d){
+ const g=new THREE.Group();
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat([0x536477,0x697887,0x3f5265,0x8a7867][Math.floor(Math.random()*4)],.88));
+ wall.position.y=h/2;wall.castShadow=true;wall.receiveShadow=true;g.add(wall);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.16,.22,d+.16),mat(0x263443));
+ roof.position.y=h+.11;g.add(roof);
+ const cols=Math.max(2,Math.floor(w/1.25)),rows=Math.max(2,Math.floor(h/1.7));
+ const winMat=new THREE.MeshStandardMaterial({color:0x8fc9e8,emissive:0x23465a,emissiveIntensity:.35,roughness:.3});
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.42,.62,.035),winMat);
+  win.position.set(-w/2+(col+.5)*w/cols,1.05+row*1.55,d/2+.025);g.add(win);
+ }
+ g.position.set(x,0,z);scene.add(g);cityBuildings.push(g);
+}
+for(let z=12;z>-470;z-=34){
+ building(-24-Math.random()*5,z,5+Math.random()*3,9+Math.random()*17,5+Math.random()*3);
+ building(24+Math.random()*5,z-15,5+Math.random()*3,11+Math.random()*20,5+Math.random()*3);
+}
+function streetLamp(x,z){
+ const g=new THREE.Group();
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,5.5,8),mat(0x343d48));pole.position.y=2.75;g.add(pole);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.95,.09,.09),mat(0x343d48));arm.position.set(x<0?.42:-.42,5.35,0);g.add(arm);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshBasicMaterial({color:0xffe6a0}));bulb.position.set(x<0?.82:-.82,5.25,0);g.add(bulb);
+ const glow=new THREE.PointLight(0xffd995,0,13);glow.position.copy(bulb.position);g.add(glow);g.position.set(x,0,z);scene.add(g);streetLights.push(g);
+}
+for(let z=8;z>-470;z-=42){streetLamp(-7.3,z);streetLamp(7.3,z-20);}
+
 const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('.ctrl').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 let running=false,speed=0,distance=0,score=0,crashed=false,nitro=100;
@@ -127,6 +156,8 @@ for(let i=0;i<smokeCount;i++){if(smokeLife[i]>0){smokeLife[i]-=dt*1.1;smokePosit
 const move=speed*dt*.42;const steer=(keys.ArrowLeft||keys.a||keys.A?-1:0)+(keys.ArrowRight||keys.d||keys.D?1:0);if(Math.abs(steer)>0&&speed>75){skidTimer+=dt;if(skidTimer>.12){addSkidMarks();skidTimer=0;}}else skidTimer=0;skidMarks.forEach(m=>{m.position.z+=move;if(m.position.z>18){scene.remove(m);m.geometry.dispose();}});while(skidMarks.length&&skidMarks[0].position.z>18)skidMarks.shift();if(soundOn&&engineOsc&&audioCtx){engineOsc.frequency.setTargetAtTime(55+speed*1.25,audioCtx.currentTime,.06);engineGain.gain.setTargetAtTime(speed>0?.025:.006,audioCtx.currentTime,.08);}car.position.x=THREE.MathUtils.clamp(car.position.x+steer*dt*(2+speed*.035)*carModels[selectedCar].handling,-4.7,4.7);car.rotation.z=THREE.MathUtils.lerp(car.rotation.z,-steer*.12,.12);distance+=speed*dt/3.6;
 dashes.forEach(d=>{d.position.z+=move;if(d.position.z>12)d.position.z-=492});
 trees.forEach(t=>{t.position.z+=move;if(t.position.z>20)t.position.z-=520});
+cityBuildings.forEach(b=>{b.position.z+=move;if(b.position.z>35)b.position.z-=520;});
+streetLights.forEach(l=>{l.position.z+=move;if(l.position.z>30)l.position.z-=520;});
 traffic.forEach(t=>{
  t.position.z+=move*.82;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;}
