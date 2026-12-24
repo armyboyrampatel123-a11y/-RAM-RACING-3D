@@ -130,7 +130,7 @@ function makeTraffic(z,lane){
   const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.92,.16,.08),mat(0x182b3d));stripe.position.set(0,.88,1.87);g.add(stripe);
  }
  const wheelZ=kind==='bus'?[-2.4,-.8,1.9]:kind==='truck'?[-1.9,.1,2.2]:[-1.35,1.35];
- for(const x of [-1,1])for(const zz of wheelZ){const w=new THREE.Mesh(new THREE.CylinderGeometry(kind==='bus'||kind==='truck'?.39:.34,kind==='bus'||kind==='truck'?.39:.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x*(kind==='bus'||kind==='truck'?1.12:.95),.4,zz);g.add(w);}g.userData.brakeLamps=[];g.userData.brakeTimer=2+Math.random()*5;g.userData.brakeHold=0;for(const x of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.17,.09),new THREE.MeshStandardMaterial({color:0x770000,emissive:0x220000,emissiveIntensity:.35}));lamp.position.set(x*(dims[0]*.34),Math.max(.62,dims[1]*.55),dims[2]/2+.055);g.add(lamp);g.userData.brakeLamps.push(lamp);}g.userData.targetLane=lane;g.userData.laneTimer=2+Math.random()*3;g.userData.cruiseFactor=.92+Math.random()*.18;
+ for(const x of [-1,1])for(const zz of wheelZ){const w=new THREE.Mesh(new THREE.CylinderGeometry(kind==='bus'||kind==='truck'?.39:.34,kind==='bus'||kind==='truck'?.39:.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x*(kind==='bus'||kind==='truck'?1.12:.95),.4,zz);g.add(w);}g.userData.brakeLamps=[];g.userData.brakeTimer=2+Math.random()*5;g.userData.brakeHold=0;for(const x of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.24,.17,.09),new THREE.MeshStandardMaterial({color:0x770000,emissive:0x220000,emissiveIntensity:.35}));lamp.position.set(x*(dims[0]*.34),Math.max(.62,dims[1]*.55),dims[2]/2+.055);g.add(lamp);g.userData.brakeLamps.push(lamp);}g.userData.targetLane=lane;const drivingStyle={bus:{min:.72,max:.84,change:.035,cool:5.5},truck:{min:.78,max:.9,change:.055,cool:4.8},pickup:{min:.88,max:1.02,change:.13,cool:3.8},police:{min:1.04,max:1.18,change:.2,cool:2.8},car:{min:.94,max:1.1,change:.16,cool:3.4}}[kind]||{min:.9,max:1.05,change:.12,cool:4};g.userData.cruiseFactor=drivingStyle.min+Math.random()*(drivingStyle.max-drivingStyle.min);g.userData.laneChangeChance=drivingStyle.change;g.userData.laneCooldown=drivingStyle.cool;g.userData.laneTimer=1.5+Math.random()*drivingStyle.cool;
  g.position.set(lane,0,z);scene.add(g);traffic.push(g);
 }
 for(let i=0;i<8;i++)makeTraffic(-55-i*52,[-3.5,0,3.5][i%3]);
@@ -390,17 +390,17 @@ traffic.forEach(t=>{
   if(blockedAhead){
    const options=[-3.5,0,3.5].filter(lane=>lane!==currentLane&&!traffic.some(o=>o!==t&&Math.abs(o.position.x-lane)<1.25&&Math.abs(o.position.z-t.position.z)<26));
    if(options.length)t.userData.targetLane=options[Math.floor(Math.random()*options.length)];
-  }else if(Math.abs(t.position.x-currentLane)<.12&&Math.random()<.16){
+  }else if(Math.abs(t.position.x-currentLane)<.12&&Math.random()<t.userData.laneChangeChance){
    const options=[-3.5,0,3.5].filter(lane=>lane!==currentLane&&!traffic.some(o=>o!==t&&Math.abs(o.position.x-lane)<1.25&&Math.abs(o.position.z-t.position.z)<26));
    if(options.length)t.userData.targetLane=options[Math.floor(Math.random()*options.length)];
   }
-  t.userData.laneTimer=2.5+Math.random()*3.5;
+  t.userData.laneTimer=t.userData.laneCooldown+Math.random()*2;
  }
  t.position.x=THREE.MathUtils.lerp(t.position.x,t.userData.targetLane,Math.min(1,dt*1.15));
  const changingLane=Math.abs(t.position.x-t.userData.targetLane)>.18;
  const passingFactor=changingLane?1.08:1;
  t.position.z+=move*.82*trafficFlow*t.userData.cruiseFactor*passingFactor*(trafficBraking?.28:1);
- if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];t.userData.targetLane=t.position.x;t.userData.laneTimer=2+Math.random()*3;t.userData.cruiseFactor=.92+Math.random()*.18;score+=10;t.userData.brakeTimer=2+Math.random()*5;t.userData.brakeHold=0;}
+ if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];t.userData.targetLane=t.position.x;t.userData.laneTimer=2+Math.random()*3;const style={bus:[.72,.84,.035,5.5],truck:[.78,.9,.055,4.8],pickup:[.88,1.02,.13,3.8],police:[1.04,1.18,.2,2.8],car:[.94,1.1,.16,3.4]}[t.userData.kind]||[.9,1.05,.12,4];t.userData.cruiseFactor=style[0]+Math.random()*(style[1]-style[0]);t.userData.laneChangeChance=style[2];t.userData.laneCooldown=style[3];score+=10;t.userData.brakeTimer=2+Math.random()*5;t.userData.brakeHold=0;}
  const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
  if(Math.abs(t.position.z-car.position.z)<halfLength && Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
 });
