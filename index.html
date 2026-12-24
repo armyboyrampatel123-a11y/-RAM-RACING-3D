@@ -424,13 +424,19 @@ traffic.forEach(t=>{
  // Traffic notices the player's car ahead and yields into a clear lane.
  const playerGap=car.position.z-t.position.z;
  const playerInPath=playerGap>1.5&&playerGap<23&&Math.abs(t.position.x-car.position.x)<1.55;
- let playerYieldBrake=false;
+ // Emergency vehicles approach from behind; nearby traffic makes room for them.
+ const emergencyBehind=traffic.find(o=>o!==t&&['ambulance','firetruck','police'].includes(o.userData.kind)&&o.position.z<t.position.z&&t.position.z-o.position.z<34&&Math.abs(o.position.x-t.position.x)<1.8);
+ let playerYieldBrake=false,emergencyYieldBrake=false;
  t.userData.laneTimer-=dt;
- if(playerInPath)t.userData.laneTimer=Math.min(t.userData.laneTimer,0);
- if(t.userData.laneTimer<=0&&(playerInPath||Math.abs(t.position.z-car.position.z)>18)){
+ if(playerInPath||emergencyBehind)t.userData.laneTimer=Math.min(t.userData.laneTimer,0);
+ if(t.userData.laneTimer<=0&&(playerInPath||emergencyBehind||Math.abs(t.position.z-car.position.z)>18)){
   const currentLane=t.userData.targetLane;
-  const safeLanes=[-3.5,0,3.5].filter(lane=>lane!==currentLane&&!traffic.some(o=>o!==t&&Math.abs(o.position.x-lane)<1.25&&Math.abs(o.position.z-t.position.z)<28));
-  if(playerInPath){
+  const safeLanes=[-3.5,0,3.5].filter(lane=>lane!==currentLane&&!traffic.some(o=>o!==t&&o!==emergencyBehind&&Math.abs(o.position.x-lane)<1.25&&Math.abs(o.position.z-t.position.z)<28));
+  if(emergencyBehind){
+   const escapeLanes=safeLanes.filter(lane=>Math.abs(lane-emergencyBehind.position.x)>2.1);
+   if(escapeLanes.length)t.userData.targetLane=escapeLanes[Math.floor(Math.random()*escapeLanes.length)];
+   else emergencyYieldBrake=true;
+  }else if(playerInPath){
    const escapeLanes=safeLanes.filter(lane=>Math.abs(lane-car.position.x)>2.2);
    if(escapeLanes.length)t.userData.targetLane=escapeLanes[Math.floor(Math.random()*escapeLanes.length)];
    else playerYieldBrake=true;
@@ -442,12 +448,12 @@ traffic.forEach(t=>{
     if(safeLanes.length)t.userData.targetLane=safeLanes[Math.floor(Math.random()*safeLanes.length)];
    }
   }
-  t.userData.laneTimer=playerInPath?.65:t.userData.laneCooldown+Math.random()*2;
+  t.userData.laneTimer=emergencyBehind?.55:playerInPath?.65:t.userData.laneCooldown+Math.random()*2;
  }
  t.position.x=THREE.MathUtils.lerp(t.position.x,t.userData.targetLane,Math.min(1,dt*1.15));
  const changingLane=Math.abs(t.position.x-t.userData.targetLane)>.18;
  const passingFactor=changingLane?1.08:1;
- t.position.z+=move*.82*trafficFlow*t.userData.cruiseFactor*passingFactor*(trafficBraking?.28:1)*(playerYieldBrake?.38:1);
+ t.position.z+=move*.82*trafficFlow*t.userData.cruiseFactor*passingFactor*(trafficBraking?.28:1)*(playerYieldBrake?.38:1)*(emergencyYieldBrake?.3:1);
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];t.userData.targetLane=t.position.x;t.userData.laneTimer=2+Math.random()*3;const style={bus:[.72,.84,.035,5.5],truck:[.78,.9,.055,4.8],firetruck:[.78,.92,.07,4.5],ambulance:[1.02,1.16,.18,2.9],pickup:[.88,1.02,.13,3.8],police:[1.04,1.18,.2,2.8],car:[.94,1.1,.16,3.4]}[t.userData.kind]||[.9,1.05,.12,4];t.userData.cruiseFactor=style[0]+Math.random()*(style[1]-style[0]);t.userData.laneChangeChance=style[2];t.userData.laneCooldown=style[3];score+=10;t.userData.brakeTimer=2+Math.random()*5;t.userData.brakeHold=0;}
  const halfLength=(t.userData.shell.geometry.parameters.depth+3.5)/2;const halfWidth=(t.userData.shell.geometry.parameters.width+1.9)/2;
  if(Math.abs(t.position.z-car.position.z)<halfLength && Math.abs(t.position.x-car.position.x)<halfWidth)endRace();
