@@ -96,6 +96,19 @@ const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,3.5),mat(0xd92720,.35));
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.68,1.65),mat(0x172b3d,.25));cabin.position.set(0,1.42,-.25);cabin.castShadow=true;car.add(cabin);
 const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.18,.85),mat(0xf04a32));hood.position.set(0,1.05,-1.22);car.add(hood);
 const wheels=[];for(const x of [-1,1])for(const z of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.24,20),mat(0x111318));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;car.add(w);wheels.push(w)}
+const rimMetal=new THREE.MeshStandardMaterial({color:0xc5d0da,metalness:.92,roughness:.2});
+const rimDark=new THREE.MeshStandardMaterial({color:0x26313d,metalness:.72,roughness:.3});
+const brakeDiscMat=new THREE.MeshStandardMaterial({color:0x7c8994,metalness:.88,roughness:.34});
+const wheelRims=[];
+for(const side of [-1,1])for(const z of [-1.1,1.1]){
+ const rimGroup=new THREE.Group();rimGroup.position.set(side*1.02,.42,z);car.add(rimGroup);wheelRims.push(rimGroup);
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.035,32),brakeDiscMat);disc.rotation.z=Math.PI/2;disc.position.x=side*.105;rimGroup.add(disc);
+ const outerRing=new THREE.Mesh(new THREE.TorusGeometry(.285,.035,10,36),rimMetal);outerRing.rotation.y=Math.PI/2;outerRing.position.x=side*.135;rimGroup.add(outerRing);
+ const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.205,.018,8,32),rimDark);innerRing.rotation.y=Math.PI/2;innerRing.position.x=side*.14;rimGroup.add(innerRing);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.055,24),rimMetal);hub.rotation.z=Math.PI/2;hub.position.x=side*.15;rimGroup.add(hub);
+ for(let spoke=0;spoke<5;spoke++){const a=spoke*Math.PI*2/5;const bar=new THREE.Mesh(new THREE.CylinderGeometry(.022,.032,.245,8),rimMetal);bar.rotation.set(a,0,Math.PI/2);bar.position.set(side*.15,Math.cos(a)*.12,Math.sin(a)*.12);rimGroup.add(bar);}
+ const caliper=new THREE.Mesh(new THREE.BoxGeometry(.075,.2,.12),new THREE.MeshStandardMaterial({color:0xc64235,metalness:.35,roughness:.42}));caliper.position.set(-side*.105,.12,.17);rimGroup.add(caliper);
+}
 const trimMat=mat(0x111923,.42),glassTrim=mat(0x263b4d,.3),chromeMat=new THREE.MeshStandardMaterial({color:0xa9bac8,metalness:.85,roughness:.22});
 const frontGrille=new THREE.Mesh(new THREE.BoxGeometry(.82,.2,.055),trimMat);frontGrille.position.set(0,.66,-1.79);car.add(frontGrille);
 const frontSplitter=new THREE.Mesh(new THREE.BoxGeometry(1.82,.09,.22),trimMat);frontSplitter.position.set(0,.48,-1.78);car.add(frontSplitter);
