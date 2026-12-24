@@ -90,6 +90,15 @@ const showroomBase=new THREE.Mesh(new THREE.CylinderGeometry(3.35,3.55,.22,64),n
 showroomBase.position.set(0,.02,3);showroomBase.receiveShadow=true;showroomStage.add(showroomBase);
 const showroomRing=new THREE.Mesh(new THREE.TorusGeometry(2.85,.035,8,80),new THREE.MeshBasicMaterial({color:0x20cfff}));
 showroomRing.rotation.x=Math.PI/2;showroomRing.position.set(0,.16,3);showroomStage.add(showroomRing);
+const showroomOuterRing=new THREE.Mesh(new THREE.TorusGeometry(3.12,.025,8,96),new THREE.MeshBasicMaterial({color:0xff8b45}));
+showroomOuterRing.rotation.x=Math.PI/2;showroomOuterRing.position.set(0,.13,3);showroomStage.add(showroomOuterRing);
+const showroomInnerRing=new THREE.Mesh(new THREE.TorusGeometry(2.48,.018,6,80),new THREE.MeshBasicMaterial({color:0x7cecff}));
+showroomInnerRing.rotation.x=Math.PI/2;showroomInnerRing.position.set(0,.145,3);showroomStage.add(showroomInnerRing);
+const showroomTrim=new THREE.Mesh(new THREE.CylinderGeometry(3.22,3.3,.035,64),new THREE.MeshStandardMaterial({color:0x39718b,metalness:.85,roughness:.22}));
+showroomTrim.position.set(0,.145,3);showroomStage.add(showroomTrim);
+const showroomPylons=[];
+for(let i=0;i<4;i++){const a=i*Math.PI/2+.35,x=Math.cos(a)*4.15,z=3+Math.sin(a)*4.15;const pylon=new THREE.Group();pylon.position.set(x,0,z);const stem=new THREE.Mesh(new THREE.BoxGeometry(.12,2.7,.12),new THREE.MeshStandardMaterial({color:0x29475e,metalness:.65,roughness:.3,emissive:0x062033}));stem.position.y=1.35;pylon.add(stem);const cap=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.24),new THREE.MeshBasicMaterial({color:i%2?0xff8b45:0x35dfff}));cap.position.y=2.75;pylon.add(cap);showroomStage.add(pylon);showroomPylons.push(pylon);}
+const showroomFloorGlow=new THREE.PointLight(0x20cfff,1.15,11);showroomFloorGlow.position.set(0,.45,3);showroomStage.add(showroomFloorGlow);
 const showroomLight=new THREE.PointLight(0x35cfff,2.4,16);showroomLight.position.set(-3.5,4.2,5);scene.add(showroomLight);
 const showroomWarm=new THREE.PointLight(0xff8b45,1.8,13);showroomWarm.position.set(3.5,3,1);scene.add(showroomWarm);
 const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,3.5),mat(0xd92720,.35));body.position.y=.8;body.castShadow=true;car.add(body);
@@ -829,7 +838,7 @@ speedEl.textContent=Math.round(speed);distEl.textContent=Math.floor(distance);ni
 }
 const showroomActive=document.querySelector('#start').style.display!=='none';
 showroomStage.visible=showroomActive;
-if(showroomActive){car.position.set(0,0,3);car.rotation.y+=dt*.34;camera.position.lerp(new THREE.Vector3(5.2,4.1,11.5),.045);camera.fov=48;}
+if(showroomActive){car.position.set(0,0,3);car.rotation.y+=dt*.34;showroomRing.rotation.z+=dt*.18;showroomInnerRing.rotation.z-=dt*.12;showroomOuterRing.rotation.z+=dt*.08;showroomPylons.forEach((p,i)=>{p.children[1].material.color.setHex(Math.floor(performance.now()/420+i)%2?0x35dfff:0xff8b45);});camera.position.lerp(new THREE.Vector3(5.2,4.1,11.5),.045);camera.fov=48;}
 else{camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.position.y=THREE.MathUtils.lerp(camera.position.y,5+Math.min(speed,220)*.002,.04);camera.fov=THREE.MathUtils.lerp(camera.fov,65+Math.min(speed,220)*.035,.035);}
 camera.updateProjectionMatrix();camera.lookAt(showroomActive?new THREE.Vector3(0,.85,3):new THREE.Vector3(car.position.x*.25,1,-8));renderer.render(scene,camera)}
 animate();
