@@ -137,6 +137,21 @@ for(const x of [-.48,.48]){
  support.position.set(x,1.17,1.34);roadsterPackage.add(support);
 }
 convertibleDetails.visible=false;roadsterPackage.visible=false;
+// APEX PHANTOM-only aero signature: dark centre stripe, hood fins and rear winglets.
+const phantomPackage=new THREE.Group();car.add(phantomPackage);
+const phantomStripeMat=new THREE.MeshStandardMaterial({color:0x151d2b,metalness:.68,roughness:.25});
+const phantomAccentMat=new THREE.MeshStandardMaterial({color:0x48dfff,metalness:.72,roughness:.2,emissive:0x087ca8,emissiveIntensity:.45});
+const phantomStripe=new THREE.Mesh(new THREE.BoxGeometry(.19,.024,1.12),phantomStripeMat);
+phantomStripe.position.set(0,1.148,-1.12);phantomPackage.add(phantomStripe);
+for(const x of [-.78,.78]){
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.075,.18,.62),phantomStripeMat);
+ fin.position.set(x,.56,-1.25);fin.rotation.x=-.12;phantomPackage.add(fin);
+ const winglet=new THREE.Mesh(new THREE.BoxGeometry(.08,.24,.11),phantomAccentMat);
+ winglet.position.set(x*1.08,1.24,1.42);phantomPackage.add(winglet);
+}
+const phantomRearWing=new THREE.Mesh(new THREE.BoxGeometry(1.92,.065,.29),phantomStripeMat);
+phantomRearWing.position.set(0,1.58,1.48);phantomPackage.add(phantomRearWing);
+phantomPackage.visible=false;
 const interiorMat=mat(0x151b24,.88),seatMat=mat(0x252d38,.82),stitchMat=mat(0x9b3030,.55),displayMat=new THREE.MeshStandardMaterial({color:0x142b39,emissive:0x087da8,emissiveIntensity:.65,roughness:.28});
 const dashboard=new THREE.Mesh(new THREE.BoxGeometry(1.3,.2,.34),interiorMat);dashboard.position.set(0,1.22,-.83);car.add(dashboard);
 const dashScreen=new THREE.Mesh(new THREE.BoxGeometry(.36,.13,.025),displayMat);dashScreen.position.set(0,1.34,-.88);car.add(dashScreen);
@@ -369,7 +384,8 @@ const carModels=[
  {name:'VIPER GT',short:'VIPER',body:0xb9c3ce,hood:0xf4f7fa,bodyScale:[1.02,.94,1.1],cabinScale:[.94,.9,.96],max:220,accel:78,handling:1.16},
  {name:'NIGHTFALL',short:'NIGHT',body:0x343b50,hood:0x68738e,bodyScale:[1.06,1,1.06],cabinScale:[1.02,1,1.02],max:200,accel:70,handling:1.05},
  {name:'OPEN SKY GT',short:'CONVERTIBLE',body:0x1c8da5,hood:0x55d5e8,bodyScale:[1.02,.98,1.04],cabinScale:[1,1,1],max:215,accel:80,handling:1.2,convertible:true},
- {name:'SUNSET ROADSTER',short:'ROADSTER',body:0xd84a35,hood:0xff8766,bodyScale:[.98,.94,1.08],cabinScale:[.96,.92,.94],max:225,accel:86,handling:1.28,convertible:true,roadster:true}
+ {name:'SUNSET ROADSTER',short:'ROADSTER',body:0xd84a35,hood:0xff8766,bodyScale:[.98,.94,1.08],cabinScale:[.96,.92,.94],max:225,accel:86,handling:1.28,convertible:true,roadster:true},
+ {name:'APEX PHANTOM',short:'APEX',body:0x27364b,hood:0x48dfff,bodyScale:[1.04,.96,1.12],cabinScale:[.96,.94,1.02],max:238,accel:89,handling:1.34,phantom:true}
 ];
 document.querySelector('#garage').innerHTML=carModels.map((m,i)=>'<button class="carPick" data-model="'+i+'">'+m.short+'</button>').join('');
 let selectedCar=0;let selectedPaint='default';let garageBuilds={};let garageBuildPresets={};window.garageBuildReady=false;
@@ -384,7 +400,7 @@ function selectCar(index){
  selectedBodyKit=['street','sport','track'].includes(savedBuild.kit)?savedBuild.kit:'street';
  const m=carModels[index];
  const paint=paintColors[selectedPaint];body.material=premiumPaint(paint===undefined?m.body:paint);hood.material=premiumPaint(paint===undefined?m.hood:paint);
- body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);cabin.visible=!m.convertible;convertibleDetails.visible=!!m.convertible;roadsterPackage.visible=!!m.roadster;
+ body.scale.set(...m.bodyScale);cabin.scale.set(...m.cabinScale);cabin.visible=!m.convertible;convertibleDetails.visible=!!m.convertible;roadsterPackage.visible=!!m.roadster;phantomPackage.visible=!!m.phantom;
  applyWheelStyle(selectedWheelStyle);applyBodyKit(selectedBodyKit);
  document.querySelectorAll('.paintPick').forEach(b=>b.classList.toggle('active',b.dataset.paint===selectedPaint));
  document.querySelector('#carName').textContent='Selected: '+m.name;const stats=[['TOP SPEED',m.max,230,String(m.max)],['ACCEL.',m.accel,90,String(m.accel)],['HANDLING',m.handling,1.5,m.handling.toFixed(2)]];document.querySelector('#carStats').innerHTML=stats.map(([label,value,max,display])=>'<div class="carStat"><span>'+label+'</span><div class="carStatTrack"><div class="carStatFill" style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></div></div><span class="carStatValue">'+display+'</span></div>').join('');
