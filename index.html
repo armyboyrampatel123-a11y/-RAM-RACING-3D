@@ -229,6 +229,12 @@ function buildCityRoundabout(x,z){
   const carGroup=new THREE.Group(),paint=[0xd94b3d,0x2878c7,0xe0b43a,0xe8e8e8][i];
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,.48,1.9),mat(paint,.45));body.position.y=.48;carGroup.add(body);
   const cabin=new THREE.Mesh(new THREE.BoxGeometry(.82,.42,.92),mat(0x263746,.25));cabin.position.set(0,.88,-.08);carGroup.add(cabin);
+  const indicatorMat=new THREE.MeshBasicMaterial({color:0xffa51f});
+  const indicators=[];
+  [[-.47,.56,.91],[.47,.56,.91],[-.47,.56,-.91],[.47,.56,-.91]].forEach(([ix,iy,iz])=>{
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.08),indicatorMat.clone());lamp.position.set(ix,iy,iz);lamp.visible=false;carGroup.add(lamp);indicators.push(lamp);
+  });
+  carGroup.userData.indicators=indicators;carGroup.userData.indicatorSide='left';
   const angle=i*Math.PI/2;carGroup.userData.angle=angle;carGroup.userData.radius=9.5;carGroup.userData.speed=.22+Math.random()*.08;
   carGroup.userData.phase='approach';carGroup.userData.entryAngle=angle;carGroup.userData.exitAngle=angle+[Math.PI/2,Math.PI,Math.PI*1.5][i%3];carGroup.userData.routeProgress=0;carGroup.userData.routeDistance=Math.abs(carGroup.userData.exitAngle-angle);
   carGroup.position.set(Math.cos(angle)*9.5,.02,Math.sin(angle)*9.5);carGroup.rotation.y=-angle-Math.PI/2;g.add(carGroup);roundaboutTraffic.push(carGroup);
@@ -434,12 +440,18 @@ roundaboutTraffic.forEach(v=>{
   if(u.routeProgress>=u.routeDistance){u.angle=u.exitAngle;u.phase='exit';}
  }else if(u.phase==='exit'){
   u.radius=Math.min(9.5,u.radius+step*3.2);
-  if(u.radius>=9.5){u.phase='rejoin';u.entryAngle=u.exitAngle;u.exitAngle=u.entryAngle+[Math.PI/2,Math.PI,Math.PI*1.5][Math.floor(Math.random()*3)];u.routeDistance=(u.exitAngle-u.entryAngle+Math.PI*2)%(Math.PI*2);u.angle=u.entryAngle;}
+  if(u.radius>=9.5){u.phase='rejoin';u.entryAngle=u.exitAngle;u.exitAngle=u.entryAngle+[Math.PI/2,Math.PI,Math.PI*1.5][Math.floor(Math.random()*3)];u.routeDistance=(u.exitAngle-u.entryAngle+Math.PI*2)%(Math.PI*2);u.indicatorSide=u.routeDistance>Math.PI?'right':'left';u.angle=u.entryAngle;}
  }else{
   u.radius=Math.max(ringTrafficNear?7.35:5.05,u.radius-step*approachRate);
   if(u.radius<=5.05){u.phase='circulate';u.routeProgress=0;}
  }
  const a=u.angle,r=u.radius;v.position.x=Math.cos(a)*r;v.position.z=Math.sin(a)*r;v.rotation.y=-a-Math.PI/2;
+ const indicating=(u.phase==='exit'||(u.phase==='circulate'&&u.routeDistance-u.routeProgress<.9));
+ const blink=indicating&&Math.floor(signalClock*2)%2===0;
+ u.indicators.forEach((lamp,index)=>{
+  const lampSide=index%2===0?'left':'right';
+  lamp.visible=blink&&lampSide===u.indicatorSide;
+ });
 });
 parkingAreas.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 scenicStructures.forEach(s=>{s.position.z+=move;if(s.position.z>45)s.position.z-=520;});
