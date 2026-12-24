@@ -195,6 +195,50 @@ function parkingArea(x,z){
  g.position.set(x,0,z);scene.add(g);parkingAreas.push(g);
 }
 parkingArea(-18,-155);parkingArea(18,-300);
+const scenicStructures=[];
+function roadBridge(z){
+ const g=new THREE.Group();
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(22,.7,5),mat(0x59636e));deck.position.set(0,7,0);deck.castShadow=true;g.add(deck);
+ const railMat=mat(0xb7c1c9);
+ for(const side of [-1,1]){
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(22,.42,.22),railMat);rail.position.set(0,7.55,side*2.25);g.add(rail);
+  for(const x of [-9,-5,-1,3,7,10]){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.16,.75,.18),railMat);post.position.set(x,7.55,side*2.25);g.add(post);
+  }
+  const support=new THREE.Mesh(new THREE.BoxGeometry(.75,7,1.1),mat(0x737d86));support.position.set(side*7,3.5,0);g.add(support);
+ }
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(4,.9,.18),mat(0x1674b8));sign.position.set(0,6.1,2.62);g.add(sign);
+ g.position.z=z;scene.add(g);scenicStructures.push(g);
+}
+function roadTunnel(z){
+ const g=new THREE.Group();
+ const concrete=mat(0x68737d),dark=mat(0x101a25);
+ for(const side of [-1,1]){
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(.65,5.5,38),concrete);wall.position.set(side*6.1,2.75,-19);wall.castShadow=true;g.add(wall);
+  const inner=new THREE.Mesh(new THREE.BoxGeometry(.08,4.6,36),dark);inner.position.set(side*5.76,2.65,-19);g.add(inner);
+ }
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(12.7,.8,38),concrete);roof.position.set(0,5.5,-19);roof.castShadow=true;g.add(roof);
+ const portal=new THREE.Mesh(new THREE.BoxGeometry(13,6.2,.85),mat(0x46525e));portal.position.set(0,3.1,0);g.add(portal);
+ const opening=new THREE.Mesh(new THREE.BoxGeometry(10.8,4.7,.12),dark);opening.position.set(0,2.75,.47);g.add(opening);
+ for(let z=-4;z>-37;z-=7){
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.45,.12,.3),new THREE.MeshBasicMaterial({color:0xffe4a6}));lamp.position.set(0,5.02,z);g.add(lamp);
+ }
+ g.position.z=z;scene.add(g);scenicStructures.push(g);
+}
+roadBridge(-115);
+roadTunnel(-285);
+const hillGroups=[];
+function hill(x,z,sx,sy,sz,color){
+ const g=new THREE.Group();
+ const mound=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),mat(color,.95));mound.scale.set(sx,sy,sz);mound.position.y=sy*.55;mound.castShadow=true;g.add(mound);
+ const peak=new THREE.Mesh(new THREE.ConeGeometry(sx*.48,sy*1.25,9),mat(color===0x527b43?0x426b3b:0x777f86,.98));peak.position.set(sx*.12,sy*1.25,0);peak.castShadow=true;g.add(peak);
+ g.position.set(x,0,z);scene.add(g);hillGroups.push(g);
+}
+for(let z=25;z>-500;z-=55){
+ hill(-39-Math.random()*7,z,9+Math.random()*5,8+Math.random()*8,16,0x527b43);
+ hill(39+Math.random()*7,z-24,10+Math.random()*5,9+Math.random()*9,17,0x527b43);
+}
+
 
 
 
@@ -227,6 +271,8 @@ streetLights.forEach(l=>{l.position.z+=move;if(l.position.z>30)l.position.z-=520
 roadsideServices.forEach(s=>{s.position.z+=move;if(s.position.z>40)s.position.z-=520;});
 roadProps.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
 parkingAreas.forEach(p=>{p.position.z+=move;if(p.position.z>35)p.position.z-=520;});
+scenicStructures.forEach(s=>{s.position.z+=move;if(s.position.z>45)s.position.z-=520;});
+hillGroups.forEach(h=>{h.position.z+=move;if(h.position.z>35)h.position.z-=520;});
 traffic.forEach(t=>{
  t.position.z+=move*.82;
  if(t.position.z>12){t.position.z=-390-Math.random()*90;t.position.x=[-3.5,0,3.5][Math.floor(Math.random()*3)];score+=10;}
