@@ -202,7 +202,23 @@ applyBodyKit('street');
 const frontAccent=[];for(const x of [-.62,.62]){const led=new THREE.Mesh(new THREE.BoxGeometry(.42,.09,.06),new THREE.MeshStandardMaterial({color:0xe8f4ff,emissive:0x9ecfff,emissiveIntensity:1.2}));led.position.set(x,.9,-1.79);car.add(led);frontAccent.push(led);}
 const skidMarks=[];let skidTimer=0;const skidMat=new THREE.MeshBasicMaterial({color:0x111318,transparent:true,opacity:.58});
 function addSkidMarks(){for(const x of [-.82,.82]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.13,.018,1.35),skidMat);mark.position.set(car.position.x+x,.035,4.2);scene.add(mark);skidMarks.push(mark);}while(skidMarks.length>100){const old=skidMarks.shift();scene.remove(old);old.geometry.dispose();}}
-for(const x of [-.62,.62]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.08),mat(0xfff2c4));lamp.position.set(x,.88,-1.78);car.add(lamp)}
+const frontHeadlightLenses=[];
+const headlightHousingMat=new THREE.MeshStandardMaterial({color:0x101923,metalness:.58,roughness:.28});
+const headlightLensMat=new THREE.MeshStandardMaterial({color:0xc9edff,emissive:0x253b4c,emissiveIntensity:.25,metalness:.25,roughness:.16});
+for(const x of [-.62,.62]){
+ const housing=new THREE.Mesh(new THREE.BoxGeometry(.5,.24,.1),headlightHousingMat);housing.position.set(x,.89,-1.81);car.add(housing);
+ const lens=new THREE.Mesh(new THREE.BoxGeometry(.39,.145,.035),headlightLensMat);lens.position.set(x,.9,-1.875);car.add(lens);frontHeadlightLenses.push(lens);
+ const projector=new THREE.Mesh(new THREE.CircleGeometry(.052,20),new THREE.MeshBasicMaterial({color:0xbdeaff}));projector.position.set(x,.9,-1.897);car.add(projector);
+ const signal=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.025),new THREE.MeshStandardMaterial({color:0xffa52b,emissive:0x4d2100,emissiveIntensity:.35}));signal.position.set(x+(x<0?-.19:.19),.9,-1.895);car.add(signal);
+}
+const grilleSlats=[];
+for(let y=0;y<3;y++){const slat=new THREE.Mesh(new THREE.BoxGeometry(.62,.018,.025),chromeMat);slat.position.set(0,.61+y*.045,-1.825);car.add(slat);grilleSlats.push(slat);}
+const hoodVentMat=new THREE.MeshStandardMaterial({color:0x111923,metalness:.5,roughness:.38});
+for(const x of [-.43,.43]){
+ const vent=new THREE.Mesh(new THREE.BoxGeometry(.22,.025,.48),hoodVentMat);vent.position.set(x,1.151,-1.2);car.add(vent);
+ for(let j=0;j<3;j++){const fin=new THREE.Mesh(new THREE.BoxGeometry(.16,.012,.025),chromeMat);fin.position.set(x,1.168,-1.36+j*.15);car.add(fin);}
+}
+const frontBadge=new THREE.Mesh(new THREE.CircleGeometry(.075,24),new THREE.MeshStandardMaterial({color:0xd9e4ec,metalness:.9,roughness:.18,emissive:0x12202a,emissiveIntensity:.2}));frontBadge.position.set(0,.66,-1.835);car.add(frontBadge);
 car.position.set(0,0,3);
 const raceOpponents=[];
 let driftAchievementTime=0,nitroAchievementTime=0,speedAchievementTime=0;let achievementUiClock=0;let policeChaseMode=false,policeChaseCar=null,policeFlashClock=0,policeEscapeRemaining=60,policeEscaped=false;
