@@ -99,14 +99,38 @@ const traffic=[];
 function makeTraffic(z,lane){
  const g=new THREE.Group();
  const roll=Math.random();
- const type=selectedMap==='mountain'?(roll<.62?2:1):selectedMap==='desert'?(roll<.5?1:2):Math.floor(roll*3);
+ const kind=selectedMap==='city'
+  ?(roll<.34?'car':roll<.55?'bus':roll<.77?'truck':roll<.91?'police':'pickup')
+  :selectedMap==='mountain'
+  ?(roll<.28?'car':roll<.52?'pickup':roll<.76?'truck':'bus')
+  :(roll<.28?'car':roll<.58?'pickup':roll<.82?'truck':'bus');
  const palettes={city:[0x2467d8,0xf2b632,0xeeeeee,0x30343b,0x21a179,0xb83b35],mountain:[0x657b8c,0x87949a,0x3d566b,0xd4d9dc,0x4d6658],desert:[0xc28b45,0xe0c28b,0x8c5936,0x69705b,0xd6d0bd]};
  const palette=palettes[selectedMap]||palettes.city;
- const paint=mat(palette[Math.floor(Math.random()*palette.length)],.45);
- const dims=type===0?[1.8,.65,3.2]:type===1?[1.95,.95,3.5]:[2.05,1.05,4.4];
- const shell=new THREE.Mesh(new THREE.BoxGeometry(...dims),paint);shell.position.y=dims[1]/2+.45;shell.castShadow=true;g.add(shell);g.userData.shell=shell;
- const glass=new THREE.Mesh(new THREE.BoxGeometry(type===0?1.35:1.48,type===0?.58:.65,type===2?1.8:1.35),mat(0x182b3a,.2));glass.position.set(0,dims[1]+.78,type===2?-.15:.15);g.add(glass);
- for(const x of [-.95,.95])for(const zz of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.38,zz);g.add(w)}
+ const paint=mat(kind==='police'?0xf0f3f5:palette[Math.floor(Math.random()*palette.length)],.48);
+ let dims=kind==='bus'?[2.25,1.75,6.8]:kind==='truck'?[2.15,1.2,5.8]:kind==='pickup'?[1.95,1.05,4.6]:kind==='police'?[1.9,.72,3.7]:[1.8,.65,3.2];
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(...dims),paint);shell.position.y=dims[1]/2+.45;shell.castShadow=true;g.add(shell);g.userData.shell=shell;g.userData.kind=kind;
+ const glassH=kind==='bus'?.82:kind==='truck'?.68:kind==='pickup'?.58:.58;
+ const glassW=kind==='bus'?1.8:kind==='truck'?1.55:1.4;
+ const glassD=kind==='bus'?1.65:kind==='truck'?1.45:1.35;
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(glassW,glassH,glassD),mat(0x182b3a,.2));
+ glass.position.set(0,dims[1]+.34,kind==='bus'?-1.85:kind==='truck'?-1.45:-.12);g.add(glass);
+ if(kind==='truck'||kind==='pickup'){
+  const cargo=new THREE.Mesh(new THREE.BoxGeometry(kind==='truck'?1.9:1.65,kind==='truck'?1.05:.55,kind==='truck'?3.15:1.55),mat(kind==='truck'?0x858d96:0x343b43,.82));
+  cargo.position.set(0,kind==='truck'?1.05:.78,kind==='truck'?1.05:1.05);cargo.castShadow=true;g.add(cargo);
+ }
+ if(kind==='bus'){
+  for(let side of [-1,1])for(let i=0;i<5;i++){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(.035,.48,.72),mat(0x8fc6df,.25));
+   win.position.set(side*1.135,1.48,-2.45+i*1.02);g.add(win);
+  }
+ }
+ if(kind==='police'){
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(.85,.16,.28),mat(0x202630));bar.position.set(0,1.42,0);g.add(bar);
+  for(const x of [-.25,.25]){const beacon=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,.22),new THREE.MeshBasicMaterial({color:x<0?0x2266ff:0xff2929}));beacon.position.set(x,1.58,0);g.add(beacon);}
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.92,.16,.08),mat(0x182b3d));stripe.position.set(0,.88,1.87);g.add(stripe);
+ }
+ const wheelZ=kind==='bus'?[-2.4,-.8,1.9]:kind==='truck'?[-1.9,.1,2.2]:[-1.35,1.35];
+ for(const x of [-1,1])for(const zz of wheelZ){const w=new THREE.Mesh(new THREE.CylinderGeometry(kind==='bus'||kind==='truck'?.39:.34,kind==='bus'||kind==='truck'?.39:.34,.2,16),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x*(kind==='bus'||kind==='truck'?1.12:.95),.4,zz);g.add(w);}
  g.position.set(lane,0,z);scene.add(g);traffic.push(g);
 }
 for(let i=0;i<8;i++)makeTraffic(-55-i*52,[-3.5,0,3.5][i%3]);
