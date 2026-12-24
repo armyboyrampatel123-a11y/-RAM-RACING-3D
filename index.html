@@ -452,7 +452,7 @@ function formatRaceTime(t){const m=Math.floor(t/60),s=(t%60).toFixed(2).padStart
  if(trackComplete){if(!bestRaceTime||raceElapsed<bestRaceTime){bestRaceTime=raceElapsed;try{localStorage.setItem('ramRacingBestTime',String(bestRaceTime))}catch(e){}}}
  if(score>bestScore){bestScore=score;bestScoreEl.textContent=String(bestScore);try{localStorage.setItem('ramRacingBest',String(bestScore))}catch(e){}}
  const rankText=document.querySelector('#positionHud').textContent;
- const rankMatch=rankText.match(/P(\\d+)\\s*\\/\\s*4/);
+ const rankMatch=rankText.match(/P(\d+)\s*\/\s*4/);
  const rank=rankMatch?Number(rankMatch[1]):4;
  const won=rank===1&&trackComplete;
  const panel=document.querySelector('#start');panel.style.display='grid';panel.querySelector('h1').innerHTML='RACE OVER';
