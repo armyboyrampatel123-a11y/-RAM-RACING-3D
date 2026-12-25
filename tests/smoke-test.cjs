@@ -1,0 +1,44 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const requiredIds = ['start', 'garage', 'raceCountdown', 'pauseBtn', 'checkpointHud'];
+const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const counts = new Map();
+for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
+
+for (const id of requiredIds) {
+  assert.ok(counts.has(id), `Missing required game element: #${id}`);
+}
+for (const [id, count] of counts) {
+  assert.equal(count, 1, `Duplicate HTML id "${id}" appears ${count} times`);
+}
+
+assert.match(html, /<\\s*script\\b[^>]*type=["']importmap["']/i, 'Three.js import map is missing');
+assert.match(html, /"three"\\s*:/, 'Three.js module mapping is missing');
+assert.match(html, /<\\s*script\\b[^>]*type=["']module["']/i, 'Game module script is missing');
+assert.match(html, /new THREE\\.WebGLRenderer/, 'WebGL renderer initialization is missing');
+assert.match(html, /requestAnimationFrame\\(animate\\)/, 'Animation loop is missing');
+
+for (const symbol of ['startRaceCountdown', 'triggerCrashFeedback', 'updateGarageBuildPreview']) {
+  assert.ok(html.includes(symbol), `Missing core game function: ${symbol}`);
+}
+
+const moduleMatch = html.match(/<script\\b[^>]*type=["']module["'][^>]*>([\\s\\S]*?)<\\/script>/i);
+assert.ok(moduleMatch, 'Could not extract the game JavaScript module');
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ram-racing-check-'));
+const modulePath = path.join(tempDir, 'game.mjs');
+try {
+  fs.writeFileSync(modulePath, moduleMatch[1]);
+  const syntax = spawnSync(process.execPath, ['--check', modulePath], { encoding: 'utf8' });
+  assert.equal(syntax.status, 0, `Game JavaScript syntax check failed:\\n${syntax.stderr || syntax.stdout}`);
+} finally {
+  fs.rmSync(tempDir, { recursive: true, force: true });
+}
+
+console.log(`RAM RACING 3D quality checks passed: ${requiredIds.length} required UI elements, ${ids.length} unique IDs, core systems, and JavaScript syntax.`);
