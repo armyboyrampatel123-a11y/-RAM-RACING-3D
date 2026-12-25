@@ -31,6 +31,9 @@ assert.match(html, /addEventListener\('blur',\(\)=>\{if\(running\)pauseRace\(\);
 assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is missing');
 assert.match(html, /activePointers=new Set\(\)/, 'Touch controls should track simultaneous pointers independently');
 assert.match(html, /keys\[k\]=activePointers\.size>0/, 'A control should remain active until all pointers release it');
+assert.match(html, /b\.classList\.add\('active'\)/, 'Pressed touch controls should show visible feedback');
+assert.match(html, /if\(activePointers\.size===0\)b\.classList\.remove\('active'\)/, 'Touch feedback should clear only after the final pointer releases');
+assert.match(html, /\.ctrl\.active,\.ctrl:active/, 'Touch controls should have a clear pressed visual state');
 assert.match(html, /b\._rrActivePointers=activePointers/, 'Each touch control should expose its active pointers for reset');
 assert.match(html, /if\(b\._rrActivePointers\)b\._rrActivePointers\.clear\(\)/, 'Pause and focus loss should clear stale touch pointer state');
 
