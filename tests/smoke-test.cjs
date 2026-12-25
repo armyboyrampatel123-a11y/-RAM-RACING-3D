@@ -27,6 +27,7 @@ assert.match(html, /requestAnimationFrame\(animate\)/, 'Animation loop is missin
 assert.match(html, /function animate\(\)\{requestAnimationFrame\(animate\);if\(document\.hidden\)return;/, 'Animation loop should skip rendering while the page is hidden');
 assert.match(html, /webglcontextlost/, 'WebGL context-loss recovery handler is missing');
 assert.match(html, /webglcontextrestored/, 'WebGL context-restore handler is missing');
+assert.match(html, /addEventListener\('blur',\(\)=>\{if\(running\)pauseRace\(\);\}\)/, 'Game should pause and clear driving inputs when the window loses focus');
 assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is missing');
 
 for (const symbol of ['startRaceCountdown', 'triggerCrashFeedback', 'updateGarageBuildPreview']) {
