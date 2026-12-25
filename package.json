@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node -e \"require('fs').mkdirSync('www',{recursive:true});require('fs').copyFileSync('index.html','www/index.html')\"",
     "android:sync": "npm run build && cap sync android",
-    "test": "node -e \"const h=require('fs').readFileSync('index.html','utf8');['id=\\\\\"start\\\\\"','id=\\\\\"garage\\\\\"','id=\\\\\"raceCountdown\\\\\"','id=\\\\\"pauseBtn\\\\\"','id=\\\\\"checkpointHud\\\\\"','new THREE.WebGLRenderer','requestAnimationFrame(animate)','function startRaceCountdown','function triggerCrashFeedback'].forEach(x=>{if(!h.includes(x))throw Error('Missing: '+x)});console.log('RAM RACING 3D smoke checks passed')\""
+    "test": "node tests/smoke-test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
