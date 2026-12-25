@@ -31,6 +31,8 @@ assert.match(html, /addEventListener\('blur',\(\)=>\{if\(running\)pauseRace\(\);
 assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is missing');
 assert.match(html, /activePointers=new Set\(\)/, 'Touch controls should track simultaneous pointers independently');
 assert.match(html, /keys\[k\]=activePointers\.size>0/, 'A control should remain active until all pointers release it');
+assert.match(html, /b\._rrActivePointers=activePointers/, 'Each touch control should expose its active pointers for reset');
+assert.match(html, /if\(b\._rrActivePointers\)b\._rrActivePointers\.clear\(\)/, 'Pause and focus loss should clear stale touch pointer state');
 
 for (const symbol of ['startRaceCountdown', 'triggerCrashFeedback', 'updateGarageBuildPreview']) {
   assert.ok(html.includes(symbol), `Missing core game function: ${symbol}`);
