@@ -946,7 +946,7 @@ function updateSkyAircraft(dt){
  });
 }
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);updateHelicopter(dt);updateSkyAircraft(dt);
+function animate(){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(clock.getDelta(),.04);updateHelicopter(dt);updateSkyAircraft(dt);
 if(running){crashAudioCooldown=Math.max(0,crashAudioCooldown-dt);achievementUiClock+=dt;if(achievementUiClock>=.25){refreshAchievements();achievementUiClock=0;}raceElapsed+=dt;signalClock+=dt;document.querySelector('#checkpointHud').textContent='TRACK: '+selectedTrack.toUpperCase()+' · CHECKPOINT '+checkpointCount+'/4 · '+formatRaceTime(raceElapsed);trafficSignals.forEach(s=>{const phase=(signalClock+s.phaseOffset)%16;s.state=phase<7?'red':phase<14?'green':'amber';const active=s.state==='red'?0:s.state==='amber'?1:2;s.bulbs.forEach((m,i)=>m.color.setHex(i===active?[0xff332b,0xffc928,0x36d56b][i]:0x252a30));});if(rainMode){const p=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){p.array[i*3+1]-=dt*25;p.array[i*3+2]+=dt*(speed*.42+8);if(p.array[i*3+1]<0){p.array[i*3+1]=20+Math.random()*4;p.array[i*3]=(Math.random()-.5)*36;}if(p.array[i*3+2]>14)p.array[i*3+2]-=100;}p.needsUpdate=true;
  wheelSpray.visible=speed>12;const sp=sprayGeo.attributes.position;
  for(let i=0;i<sprayCount;i++){
