@@ -29,6 +29,8 @@ assert.match(html, /webglcontextlost/, 'WebGL context-loss recovery handler is m
 assert.match(html, /webglcontextrestored/, 'WebGL context-restore handler is missing');
 assert.match(html, /addEventListener\('blur',\(\)=>\{if\(running\)pauseRace\(\);\}\)/, 'Game should pause and clear driving inputs when the window loses focus');
 assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is missing');
+assert.match(html, /activePointers=new Set\(\)/, 'Touch controls should track simultaneous pointers independently');
+assert.match(html, /keys\[k\]=activePointers\.size>0/, 'A control should remain active until all pointers release it');
 
 for (const symbol of ['startRaceCountdown', 'triggerCrashFeedback', 'updateGarageBuildPreview']) {
   assert.ok(html.includes(symbol), `Missing core game function: ${symbol}`);
