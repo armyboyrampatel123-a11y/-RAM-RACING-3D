@@ -24,6 +24,7 @@ assert.match(html, /"three"\s*:/, 'Three.js module mapping is missing');
 assert.match(html, /<\s*script\b[^>]*type=["']module["']/i, 'Game module script is missing');
 assert.match(html, /new THREE\.WebGLRenderer/, 'WebGL renderer initialization is missing');
 assert.match(html, /requestAnimationFrame\(animate\)/, 'Animation loop is missing');
+assert.match(html, /function animate\(\)\{requestAnimationFrame\(animate\);if\(document\.hidden\)return;/, 'Animation loop should skip rendering while the page is hidden');
 
 for (const symbol of ['startRaceCountdown', 'triggerCrashFeedback', 'updateGarageBuildPreview']) {
   assert.ok(html.includes(symbol), `Missing core game function: ${symbol}`);
