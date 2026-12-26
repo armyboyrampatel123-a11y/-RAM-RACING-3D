@@ -34,6 +34,15 @@ assert.match(html, /keys\[k\]=activePointers\.size>0/, 'A control should remain 
 assert.match(html, /b\.classList\.add\('active'\)/, 'Pressed touch controls should show visible feedback');
 assert.match(html, /if\(activePointers\.size===0\)b\.classList\.remove\('active'\)/, 'Touch feedback should clear only after the final pointer releases');
 assert.match(html, /\.ctrl\.active,\.ctrl:active/, 'Touch controls should have a clear pressed visual state');
+assert.match(html, /data-key="ArrowLeft" aria-label="Steer left"/, 'Left steering control should have an accessible name');
+assert.match(html, /data-key="ArrowRight" aria-label="Steer right"/, 'Right steering control should have an accessible name');
+assert.match(html, /data-key="ArrowDown" aria-label="Brake and reverse"/, 'Brake control should have an accessible name');
+assert.match(html, /data-key="ArrowUp" aria-label="Accelerate"/, 'Accelerator control should have an accessible name');
+assert.match(html, /id="nitroBtn" aria-label="Activate nitro boost"/, 'Nitro control should have an accessible name');
+assert.match(html, /id="gearDownBtn" aria-label="Shift down one gear"/, 'Gear-down control should have an accessible name');
+assert.match(html, /id="gearUpBtn" aria-label="Shift up one gear"/, 'Gear-up control should have an accessible name');
+assert.match(html, /id="clutchBtn" aria-label="Hold clutch"/, 'Clutch control should have an accessible name');
+assert.match(html, /id="driftBtn" aria-label="Hold handbrake to drift"/, 'Drift control should have an accessible name');
 assert.match(html, /b\._rrActivePointers=activePointers/, 'Each touch control should expose its active pointers for reset');
 assert.match(html, /if\(b\._rrActivePointers\)b\._rrActivePointers\.clear\(\)/, 'Pause and focus loss should clear stale touch pointer state');
 
