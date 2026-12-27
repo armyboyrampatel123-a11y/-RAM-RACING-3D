@@ -43,6 +43,10 @@ assert.match(html, /id="gearDownBtn" aria-label="Shift down one gear"/, 'Gear-do
 assert.match(html, /id="gearUpBtn" aria-label="Shift up one gear"/, 'Gear-up control should have an accessible name');
 assert.match(html, /id="clutchBtn" aria-label="Hold clutch"/, 'Clutch control should have an accessible name');
 assert.match(html, /id="driftBtn" aria-label="Hold handbrake to drift"/, 'Drift control should have an accessible name');
+assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should update the matching on-screen control state');
+assert.match(html, /keys\[e\.key\]=true;updateControlVisual\(e\.key\)/, 'Keydown should highlight the corresponding driving control');
+assert.match(html, /keys\[e\.key\]=false;updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard feedback without ignoring active touch pointers');
+assert.match(html, /button\._rrActivePointers&&button\._rrActivePointers\.size/, 'Keyboard visual feedback should preserve simultaneous touch feedback');
 assert.match(html, /b\._rrActivePointers=activePointers/, 'Each touch control should expose its active pointers for reset');
 assert.match(html, /if\(b\._rrActivePointers\)b\._rrActivePointers\.clear\(\)/, 'Pause and focus loss should clear stale touch pointer state');
 
