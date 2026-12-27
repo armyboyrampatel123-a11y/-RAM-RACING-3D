@@ -51,6 +51,8 @@ assert.match(html, /id="resumeBtn" aria-label="Resume race"/, 'Resume control sh
 assert.match(html, /id="leftSignal" aria-label="Toggle left turn signal" aria-pressed="false"/, 'Left indicator should expose its initial pressed state');
 assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal" aria-pressed="false"/, 'Right indicator should expose its initial pressed state');
 assert.match(html, /function updateIndicatorAccessibility\(\)/, 'Indicator state changes should update accessible pressed states');
+assert.match(html, /if\(e\.key==='q'\|\|e\.key==='Q'\)\{indicatorMode=indicatorMode==='left'\?'off':'left';updateIndicatorAccessibility\(\);\}/, 'Q key should toggle left indicator and sync accessible state');
+assert.match(html, /if\(e\.key==='e'\|\|e\.key==='E'\)\{indicatorMode=indicatorMode==='right'\?'off':'right';updateIndicatorAccessibility\(\);\}/, 'E key should toggle right indicator and sync accessible state');
 assert.match(html, /left\.classList\.toggle\('active',indicatorMode==='left'\)/, 'Indicator accessibility sync should also update left visual state');
 assert.match(html, /right\.classList\.toggle\('active',indicatorMode==='right'\)/, 'Indicator accessibility sync should also update right visual state');
 assert.match(html, /indicatorMode='off';updateIndicatorAccessibility\(\);}/, 'Pausing should reset indicator visual and accessible states');
