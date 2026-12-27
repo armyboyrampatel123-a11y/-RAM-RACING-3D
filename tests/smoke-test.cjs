@@ -48,6 +48,11 @@ assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal"/, 'Ri
 assert.match(html, /id="hornBtn" aria-label="Sound car horn"/, 'Horn should have an accessible name');
 assert.match(html, /id="cycleBtn" aria-label="Toggle day and night mode"/, 'Day/night control should have an accessible name');
 assert.match(html, /id="resumeBtn" aria-label="Resume race"/, 'Resume control should have an accessible name');
+assert.match(html, /id="leftSignal" aria-label="Toggle left turn signal" aria-pressed="false"/, 'Left indicator should expose its initial pressed state');
+assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal" aria-pressed="false"/, 'Right indicator should expose its initial pressed state');
+assert.match(html, /function updateIndicatorAccessibility\(\)/, 'Indicator state changes should update accessible pressed states');
+assert.match(html, /updateIndicatorAccessibility\(\);\}\);document\.querySelector\('#rightSignal'\)/, 'Left indicator click should update accessible state');
+assert.match(html, /document\.querySelector\('#cycleBtn'\)\.setAttribute\('aria-pressed',String\(night\)\)/, 'Day/night toggle should expose its active state');
 assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should update the matching on-screen control state');
 assert.match(html, /keys\[e\.key\]=true;updateControlVisual\(e\.key\)/, 'Keydown should highlight the corresponding driving control');
 assert.match(html, /keys\[e\.key\]=false;updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard feedback without ignoring active touch pointers');
