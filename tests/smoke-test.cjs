@@ -43,6 +43,11 @@ assert.match(html, /id="gearDownBtn" aria-label="Shift down one gear"/, 'Gear-do
 assert.match(html, /id="gearUpBtn" aria-label="Shift up one gear"/, 'Gear-up control should have an accessible name');
 assert.match(html, /id="clutchBtn" aria-label="Hold clutch"/, 'Clutch control should have an accessible name');
 assert.match(html, /id="driftBtn" aria-label="Hold handbrake to drift"/, 'Drift control should have an accessible name');
+assert.match(html, /id="leftSignal" aria-label="Toggle left turn signal"/, 'Left indicator should have an accessible name');
+assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal"/, 'Right indicator should have an accessible name');
+assert.match(html, /id="hornBtn" aria-label="Sound car horn"/, 'Horn should have an accessible name');
+assert.match(html, /id="cycleBtn" aria-label="Toggle day and night mode"/, 'Day/night control should have an accessible name');
+assert.match(html, /id="resumeBtn" aria-label="Resume race"/, 'Resume control should have an accessible name');
 assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should update the matching on-screen control state');
 assert.match(html, /keys\[e\.key\]=true;updateControlVisual\(e\.key\)/, 'Keydown should highlight the corresponding driving control');
 assert.match(html, /keys\[e\.key\]=false;updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard feedback without ignoring active touch pointers');
