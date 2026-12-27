@@ -51,6 +51,9 @@ assert.match(html, /id="resumeBtn" aria-label="Resume race"/, 'Resume control sh
 assert.match(html, /id="leftSignal" aria-label="Toggle left turn signal" aria-pressed="false"/, 'Left indicator should expose its initial pressed state');
 assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal" aria-pressed="false"/, 'Right indicator should expose its initial pressed state');
 assert.match(html, /function updateIndicatorAccessibility\(\)/, 'Indicator state changes should update accessible pressed states');
+assert.match(html, /left\.classList\.toggle\('active',indicatorMode==='left'\)/, 'Indicator accessibility sync should also update left visual state');
+assert.match(html, /right\.classList\.toggle\('active',indicatorMode==='right'\)/, 'Indicator accessibility sync should also update right visual state');
+assert.match(html, /indicatorMode='off';updateIndicatorAccessibility\(\);}/, 'Pausing should reset indicator visual and accessible states');
 assert.match(html, /updateIndicatorAccessibility\(\);\}\);document\.querySelector\('#rightSignal'\)/, 'Left indicator click should update accessible state');
 assert.match(html, /document\.querySelector\('#cycleBtn'\)\.setAttribute\('aria-pressed',String\(night\)\)/, 'Day/night toggle should expose its active state');
 assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should update the matching on-screen control state');
