@@ -62,6 +62,10 @@ assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should u
 assert.match(html, /keys\[e\.key\]=true;updateControlVisual\(e\.key\)/, 'Keydown should highlight the corresponding driving control');
 assert.match(html, /keys\[e\.key\]=false;updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard feedback without ignoring active touch pointers');
 assert.match(html, /button\._rrActivePointers&&button\._rrActivePointers\.size/, 'Keyboard visual feedback should preserve simultaneous touch feedback');
+assert.match(html, /const keys=\{\},keyboardKeys=\{\}/, 'Keyboard-held input should be tracked separately from touch input');
+assert.match(html, /function syncDrivingKey\(k\)/, 'Effective driving input should combine keyboard and touch state');
+assert.match(html, /keyboardKeys\[e\.key\]=false;syncDrivingKey\(e\.key\)/, 'Releasing a keyboard key should preserve an active touch press');
+assert.match(html, /syncDrivingKey\(k\);if\(activePointers\.size===0\)/, 'Releasing a touch pointer should preserve a held keyboard key');
 assert.match(html, /b\._rrActivePointers=activePointers/, 'Each touch control should expose its active pointers for reset');
 assert.match(html, /if\(b\._rrActivePointers\)b\._rrActivePointers\.clear\(\)/, 'Pause and focus loss should clear stale touch pointer state');
 
