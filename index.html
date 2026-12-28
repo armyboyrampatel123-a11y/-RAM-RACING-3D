@@ -1150,6 +1150,22 @@ showroomStage.visible=showroomActive;
 if(showroomActive){car.position.set(0,0,3);car.rotation.y+=dt*.34;showroomRing.rotation.z+=dt*.18;showroomInnerRing.rotation.z-=dt*.12;showroomOuterRing.rotation.z+=dt*.08;showroomPylons.forEach((p,i)=>{p.children[1].material.color.setHex(Math.floor(performance.now()/420+i)%2?0x35dfff:0xff8b45);});camera.position.lerp(new THREE.Vector3(5.2,4.1,11.5),.045);camera.fov=48;}
 else{camera.position.x=THREE.MathUtils.lerp(camera.position.x,car.position.x*.35,.05);camera.position.y=THREE.MathUtils.lerp(camera.position.y,5+Math.min(speed,220)*.002,.04);camera.fov=THREE.MathUtils.lerp(camera.fov,65+Math.min(speed,220)*.035,.035);}
 if(crashShakeTimer>0){const shake=crashShakeStrength*(crashShakeTimer/.42);camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake*.7;crashShakeTimer=Math.max(0,crashShakeTimer-dt);crashShakeStrength*=.94;}camera.updateProjectionMatrix();camera.lookAt(showroomActive?new THREE.Vector3(0,.85,3):new THREE.Vector3(car.position.x*.25,1,-8));renderer.render(scene,camera);if(!window.rrLoadingDismissed){window.rrLoadingDismissed=true;const loadScreen=document.querySelector('#rrLoading');if(loadScreen){loadScreen.classList.add('rrLoaded');setTimeout(()=>loadScreen.remove(),450);}}}
+
+/* WebGL-compatible, ray-tracing-inspired environment reflections.
+   This is image-based lighting, not hardware ray tracing. */
+function applyEnvironmentReflections(){
+ scene.traverse(object=>{
+  if(!object.isMesh||!object.material)return;
+  const materials=Array.isArray(object.material)?object.material:[object.material];
+  for(const material of materials){
+   if(!material||!material.isMeshStandardMaterial&&!material.isMeshPhysicalMaterial)continue;
+   material.envMapIntensity=material.isMeshPhysicalMaterial?1.15:.82;
+   material.needsUpdate=true;
+  }
+ });
+}
+applyEnvironmentReflections();
+
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyGraphicsQuality();renderer.setSize(innerWidth,innerHeight)});
 </script>
