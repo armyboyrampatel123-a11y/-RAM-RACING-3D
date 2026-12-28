@@ -139,3 +139,8 @@ assert.match(html, /sun\.shadow\.mapSize\.set\(1024,1024\)/, 'Directional light 
 assert.match(html, /sun\.shadow\.radius=4/, 'Directional shadows should use a soft penumbra');
 assert.match(html, /sun\.shadow\.normalBias=\.025/, 'Shadow normal bias should reduce surface acne');
 assert.match(html, /sun\.shadow\.blurSamples=8/, 'Soft shadow filtering should use multiple blur samples');
+
+assert.match(html, /const ambientParticleCount=96/, 'Ambient particle count should remain bounded for mobile performance');
+assert.match(html, /new THREE\.Points\(ambientParticleGeometry,ambientParticleMaterial\)/, 'Ambient particles should render as a Three.js point cloud');
+assert.match(html, /ambientPoints\.needsUpdate=true/, 'Ambient particle positions should update during animation');
+assert.match(html, /ambientParticles\.visible=!rainMode/, 'Ambient dust particles should hide while rain effects are active');
