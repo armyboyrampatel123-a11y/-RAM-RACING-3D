@@ -124,3 +124,8 @@ assert.match(html, /skyCanvas\.width=512;skyCanvas\.height=256/, 'Equirectangula
 assert.match(html, /THREE\.EquirectangularReflectionMapping/, 'Sky texture should use equirectangular environment mapping');
 assert.match(html, /scene\.environment=skyEnvironment/, 'Scene should use the sky texture for environment lighting and reflections');
 assert.match(html, /scene\.background=night\?new THREE\.Color\(0x07101f\):skyEnvironment/, 'Day/night toggle should restore the environment sky background');
+
+assert.match(html, /sun\.shadow\.mapSize\.set\(1024,1024\)/, 'Directional light should use a practical shadow map resolution');
+assert.match(html, /sun\.shadow\.radius=4/, 'Directional shadows should use a soft penumbra');
+assert.match(html, /sun\.shadow\.normalBias=\.025/, 'Shadow normal bias should reduce surface acne');
+assert.match(html, /sun\.shadow\.blurSamples=8/, 'Soft shadow filtering should use multiple blur samples');
