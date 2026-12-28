@@ -104,3 +104,8 @@ assert.match(html, /function terrainNoise\(x,z\)/, 'Terrain noise should interpo
 assert.match(html, /function terrainHeight\(x,z\)/, 'Terrain height should combine multiple noise scales');
 assert.match(html, /new THREE\.PlaneGeometry\(600,600,120,120\)/, 'Terrain should use a subdivided mesh for procedural height variation');
 assert.match(html, /groundVertices\.setZ\(i,terrainHeight\(x,z\)\)/, 'Procedural terrain heights should be applied to ground vertices');
+
+assert.match(html, /normalCanvas\.width=128;normalCanvas\.height=128/, 'Terrain normal map should be generated procedurally');
+assert.match(html, /new THREE\.CanvasTexture\(normalCanvas\)/, 'Procedural normal pixels should become a GPU texture');
+assert.match(html, /normalMap:terrainNormalMap/, 'Terrain material should use its procedural normal map');
+assert.match(html, /normalScale:new THREE\.Vector2\(\.42,\.42\)/, 'Terrain normal strength should stay subtle');
