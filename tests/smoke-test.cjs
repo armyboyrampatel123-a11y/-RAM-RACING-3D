@@ -42,6 +42,10 @@ assert.match(html, /id="nitroBtn" aria-label="Activate nitro boost"/, 'Nitro con
 assert.match(html, /id="gearDownBtn" aria-label="Shift down one gear"/, 'Gear-down control should have an accessible name');
 assert.match(html, /id="gearUpBtn" aria-label="Shift up one gear"/, 'Gear-up control should have an accessible name');
 assert.match(html, /id="clutchBtn" aria-label="Hold clutch"/, 'Clutch control should have an accessible name');
+assert.match(html, /clutchKeyboardHeld=false,clutchPointers=new Set\(\)/, 'Clutch keyboard and touch holds should be tracked separately');
+assert.match(html, /clutchKeyboardHeld=true;setClutch\(false\)/, 'Keyboard clutch press should register as a held input');
+assert.match(html, /clutchPointers\.add\(e\.pointerId\)/, 'Touch clutch should track each active pointer');
+assert.match(html, /clutchKeyboardHeld\|\|clutchPointers\.size>0/, 'Clutch should stay engaged while either input remains held');
 assert.match(html, /id="driftBtn" aria-label="Hold handbrake to drift"/, 'Drift control should have an accessible name');
 assert.match(html, /id="leftSignal" aria-label="Toggle left turn signal"/, 'Left indicator should have an accessible name');
 assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal"/, 'Right indicator should have an accessible name');
