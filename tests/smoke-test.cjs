@@ -119,3 +119,8 @@ assert.match(html, /aoCanvas\.width=128;aoCanvas\.height=128/, 'Terrain ambient 
 assert.match(html, /new THREE\.CanvasTexture\(aoCanvas\)/, 'Ambient occlusion pixels should become a texture');
 assert.match(html, /groundGeometry\.setAttribute\('uv2'/, 'Terrain geometry should expose UV2 coordinates for ambient occlusion');
 assert.match(html, /aoMap:terrainAOMap,aoMapIntensity:\.72/, 'Terrain material should use a subtle ambient occlusion map');
+
+assert.match(html, /skyCanvas\.width=512;skyCanvas\.height=256/, 'Equirectangular sky environment should be generated at a lightweight resolution');
+assert.match(html, /THREE\.EquirectangularReflectionMapping/, 'Sky texture should use equirectangular environment mapping');
+assert.match(html, /scene\.environment=skyEnvironment/, 'Scene should use the sky texture for environment lighting and reflections');
+assert.match(html, /scene\.background=night\?new THREE\.Color\(0x07101f\):skyEnvironment/, 'Day/night toggle should restore the environment sky background');
