@@ -152,3 +152,7 @@ assert.match(html, /volumetricHeadlightBeams\.forEach\(beam=>\{beam\.visible=nig
 assert.match(html, /const speedStreakCount=28/, 'Motion streak count should remain bounded for mobile performance');
 assert.match(html, /new THREE\.LineSegments\(speedStreakGeometry,speedStreakMaterial\)/, 'Motion blur cues should use lightweight line segments');
 assert.match(html, /speedStreaks\.visible=running&&!showroomActive&&speed>65/, 'Motion streaks should activate only during fast gameplay');
+
+assert.match(html, /renderer\.outputColorSpace=THREE\.SRGBColorSpace/, 'Renderer should output colors in the sRGB color space');
+assert.match(html, /renderer\.toneMapping=THREE\.ACESFilmicToneMapping/, 'Renderer should use ACES filmic tone mapping');
+assert.match(html, /renderer\.toneMappingExposure=1\.08/, 'Cinematic color grading should use a controlled exposure');
