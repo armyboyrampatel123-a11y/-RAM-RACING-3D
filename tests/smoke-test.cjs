@@ -30,7 +30,7 @@ assert.match(html, /webglcontextrestored/, 'WebGL context-restore handler is mis
 assert.match(html, /addEventListener\('blur',\(\)=>\{if\(running\)pauseRace\(\);\}\)/, 'Game should pause and clear driving inputs when the window loses focus');
 assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is missing');
 assert.match(html, /activePointers=new Set\(\)/, 'Touch controls should track simultaneous pointers independently');
-assert.match(html, /keys\[k\]=activePointers\.size>0/, 'A control should remain active until all pointers release it');
+assert.match(html, /keys\[k\]=!!keyboardKeys\[k\]\|\|!!\(button&&button\._rrActivePointers&&button\._rrActivePointers\.size\)/, 'A control should combine keyboard state with all active touch pointers');
 assert.match(html, /b\.classList\.add\('active'\)/, 'Pressed touch controls should show visible feedback');
 assert.match(html, /if\(activePointers\.size===0\)b\.classList\.remove\('active'\)/, 'Touch feedback should clear only after the final pointer releases');
 assert.match(html, /\.ctrl\.active,\.ctrl:active/, 'Touch controls should have a clear pressed visual state');
@@ -66,7 +66,7 @@ assert.match(html, /updateIndicatorAccessibility\(\);\}\);document\.querySelecto
 assert.match(html, /document\.querySelector\('#cycleBtn'\)\.setAttribute\('aria-pressed',String\(night\)\)/, 'Day/night toggle should expose its active state');
 assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should update the matching on-screen control state');
 assert.match(html, /keys\[e\.key\]=true;updateControlVisual\(e\.key\)/, 'Keydown should highlight the corresponding driving control');
-assert.match(html, /keys\[e\.key\]=false;updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard feedback without ignoring active touch pointers');
+assert.match(html, /keyboardKeys\[e\.key\]=false;syncDrivingKey\(e\.key\);updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard state while preserving active touch pointers');
 assert.match(html, /button\._rrActivePointers&&button\._rrActivePointers\.size/, 'Keyboard visual feedback should preserve simultaneous touch feedback');
 assert.match(html, /const keys=\{\},keyboardKeys=\{\}/, 'Keyboard-held input should be tracked separately from touch input');
 assert.match(html, /function syncDrivingKey\(k\)/, 'Effective driving input should combine keyboard and touch state');
