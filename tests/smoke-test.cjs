@@ -144,3 +144,7 @@ assert.match(html, /const ambientParticleCount=96/, 'Ambient particle count shou
 assert.match(html, /new THREE\.Points\(ambientParticleGeometry,ambientParticleMaterial\)/, 'Ambient particles should render as a Three.js point cloud');
 assert.match(html, /ambientPoints\.needsUpdate=true/, 'Ambient particle positions should update during animation');
 assert.match(html, /ambientParticles\.visible=!rainMode/, 'Ambient dust particles should hide while rain effects are active');
+
+assert.match(html, /const volumetricHeadlightBeams=\[\]/, 'Volumetric headlight shafts should be registered');
+assert.match(html, /new THREE\.CylinderGeometry\(0,4\.4,34,16,1,true\)/, 'Light shafts should use lightweight open cone geometry');
+assert.match(html, /volumetricHeadlightBeams\.forEach\(beam=>\{beam\.visible=night/, 'Volumetric beams should follow day/night mode');
