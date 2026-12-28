@@ -114,3 +114,8 @@ assert.match(html, /roughnessCanvas\.width=128;roughnessCanvas\.height=128/, 'Te
 assert.match(html, /new THREE\.CanvasTexture\(roughnessCanvas\)/, 'Procedural roughness pixels should become a texture');
 assert.match(html, /roughnessMap:terrainRoughnessMap/, 'Terrain material should use the procedural roughness map');
 assert.match(html, /terrainRoughnessMap\.colorSpace=THREE\.NoColorSpace/, 'Roughness data must use a non-color texture space');
+
+assert.match(html, /aoCanvas\.width=128;aoCanvas\.height=128/, 'Terrain ambient occlusion map should be generated procedurally');
+assert.match(html, /new THREE\.CanvasTexture\(aoCanvas\)/, 'Ambient occlusion pixels should become a texture');
+assert.match(html, /groundGeometry\.setAttribute\('uv2'/, 'Terrain geometry should expose UV2 coordinates for ambient occlusion');
+assert.match(html, /aoMap:terrainAOMap,aoMapIntensity:\.72/, 'Terrain material should use a subtle ambient occlusion map');
