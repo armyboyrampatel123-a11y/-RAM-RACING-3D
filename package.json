@@ -4,13 +4,14 @@
   "private": true,
   "description": "RAM RACING 3D browser game packaged for Android with Capacitor",
   "scripts": {
-    "build": "node -e \"require('fs').mkdirSync('www',{recursive:true});require('fs').copyFileSync('index.html','www/index.html')\"",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('www/vendor',{recursive:true});fs.copyFileSync('index.html','www/index.html');fs.copyFileSync('node_modules/three/build/three.module.js','www/vendor/three.module.js')\"",
     "android:sync": "npm run build && cap sync android",
     "test": "node tests/smoke-test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "three": "0.160.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"
