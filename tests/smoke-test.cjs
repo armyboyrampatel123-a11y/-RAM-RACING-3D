@@ -20,7 +20,8 @@ for (const [id, count] of counts) {
 }
 
 assert.match(html, /<\s*script\b[^>]*type=["']importmap["']/i, 'Three.js import map is missing');
-assert.match(html, /"three"\s*:/, 'Three.js module mapping is missing');
+assert.match(html, /\"three\"\s*:\s*\"\.\/vendor\/three\.module\.js\"/, 'Three.js must load from the locally bundled Android asset, not a network CDN');
+assert.doesNotMatch(html, /unpkg\.com\/three/, 'Android game must not depend on the external Three.js CDN');
 assert.match(html, /<\s*script\b[^>]*type=["']module["']/i, 'Game module script is missing');
 assert.match(html, /new THREE\.WebGLRenderer/, 'WebGL renderer initialization is missing');
 assert.match(html, /requestAnimationFrame\(animate\)/, 'Animation loop is missing');
@@ -106,6 +107,9 @@ assert.match(html, /const tailGlowMeshes=\[\]/, 'Emissive taillight glow meshes 
 assert.match(html, /THREE\.AdditiveBlending/, 'Light glow meshes should use additive blending');
 assert.match(html, /headlightGlowMeshes\.forEach\(glow=>\{glow\.visible=night/, 'Headlight glow should follow day/night mode');
 assert.match(html, /tailGlowMeshes\.forEach\(glow=>\{glow\.visible=night/, 'Taillight glow should follow day/night mode');
+
+assert.match(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'), /\"three\"\s*:\s*\"0\.160\.0\"/, 'Three.js must be pinned as a local production dependency');
+assert.match(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'), /node_modules\/three\/build\/three\.module\.js/, 'Build must copy Three.js into the packaged web assets');
 
 console.log(`RAM RACING 3D quality checks passed: ${requiredIds.length} required UI elements, ${ids.length} unique IDs, core systems, and JavaScript syntax.`);
 
