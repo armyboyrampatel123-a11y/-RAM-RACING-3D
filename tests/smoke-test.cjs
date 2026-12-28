@@ -148,3 +148,7 @@ assert.match(html, /ambientParticles\.visible=!rainMode/, 'Ambient dust particle
 assert.match(html, /const volumetricHeadlightBeams=\[\]/, 'Volumetric headlight shafts should be registered');
 assert.match(html, /new THREE\.CylinderGeometry\(0,4\.4,34,16,1,true\)/, 'Light shafts should use lightweight open cone geometry');
 assert.match(html, /volumetricHeadlightBeams\.forEach\(beam=>\{beam\.visible=night/, 'Volumetric beams should follow day/night mode');
+
+assert.match(html, /const speedStreakCount=28/, 'Motion streak count should remain bounded for mobile performance');
+assert.match(html, /new THREE\.LineSegments\(speedStreakGeometry,speedStreakMaterial\)/, 'Motion blur cues should use lightweight line segments');
+assert.match(html, /speedStreaks\.visible=running&&!showroomActive&&speed>65/, 'Motion streaks should activate only during fast gameplay');
