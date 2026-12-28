@@ -116,8 +116,18 @@ document.querySelector('#cycleBtn').addEventListener('click',()=>setNightMode(!i
 document.querySelector('#timeBtn').addEventListener('click',()=>setNightMode(!isNight));
 document.querySelector('#rainBtn').addEventListener('click',()=>{rainMode=!rainMode;rainField.visible=rainMode;wheelSpray.visible=rainMode;puddles.forEach(p=>p.visible=rainMode);document.querySelector('#rainBtn').textContent='RAIN: '+(rainMode?'ON':'OFF');road.material.roughness=(isNight||rainMode)?.28:(selectedMap==='desert'?.96:selectedMap==='mountain'?.9:.8);});
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-// Premium automotive paint: clear coat and controlled metallic flake response.
-const premiumPaint=(color)=>new THREE.MeshPhysicalMaterial({color,metalness:.62,roughness:.2,clearcoat:1,clearcoatRoughness:.12,reflectivity:.9,envMapIntensity:1.15});
+// Procedural PBR detail maps for automotive paint: subtle orange-peel normal,
+ // variable micro-roughness and metallic flake response. Data maps stay linear.
+const paintMapCanvas=document.createElement('canvas');paintMapCanvas.width=64;paintMapCanvas.height=64;
+const paintMapCtx=paintMapCanvas.getContext('2d');const paintNormalPixels=paintMapCtx.createImageData(64,64);
+const paintRoughPixels=paintMapCtx.createImageData(64,64);const paintMetalPixels=paintMapCtx.createImageData(64,64);
+for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4;const wave=Math.sin(x*.72+Math.sin(y*.31))*Math.cos(y*.61+Math.sin(x*.27));const nx=-wave*.055,ny=Math.sin(x*.24+y*.37)*.045,nz=1,len=Math.hypot(nx,ny,nz);paintNormalPixels.data[i]=Math.round((nx/len*.5+.5)*255);paintNormalPixels.data[i+1]=Math.round((ny/len*.5+.5)*255);paintNormalPixels.data[i+2]=Math.round((nz/len*.5+.5)*255);paintNormalPixels.data[i+3]=255;const rough=Math.round(THREE.MathUtils.clamp(48+wave*12,30,70));paintRoughPixels.data[i]=paintRoughPixels.data[i+1]=paintRoughPixels.data[i+2]=rough;paintRoughPixels.data[i+3]=255;const flake=(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;const metal=Math.round(flake>.45?235:190);paintMetalPixels.data[i]=paintMetalPixels.data[i+1]=paintMetalPixels.data[i+2]=metal;paintMetalPixels.data[i+3]=255;}
+const paintNormalCanvas=document.createElement('canvas');paintNormalCanvas.width=64;paintNormalCanvas.height=64;paintNormalCanvas.getContext('2d').putImageData(paintNormalPixels,0,0);
+const paintRoughCanvas=document.createElement('canvas');paintRoughCanvas.width=64;paintRoughCanvas.height=64;paintRoughCanvas.getContext('2d').putImageData(paintRoughPixels,0,0);
+const paintMetalCanvas=document.createElement('canvas');paintMetalCanvas.width=64;paintMetalCanvas.height=64;paintMetalCanvas.getContext('2d').putImageData(paintMetalPixels,0,0);
+const paintNormalMap=new THREE.CanvasTexture(paintNormalCanvas),paintRoughnessMap=new THREE.CanvasTexture(paintRoughCanvas),paintMetalnessMap=new THREE.CanvasTexture(paintMetalCanvas);
+for(const map of [paintNormalMap,paintRoughnessMap,paintMetalnessMap]){map.wrapS=THREE.RepeatWrapping;map.wrapT=THREE.RepeatWrapping;map.repeat.set(2,2);map.colorSpace=THREE.NoColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());}
+const premiumPaint=(color)=>new THREE.MeshPhysicalMaterial({color,metalness:.68,metalnessMap:paintMetalnessMap,roughness:.2,roughnessMap:paintRoughnessMap,normalMap:paintNormalMap,normalScale:new THREE.Vector2(.12,.12),clearcoat:1,clearcoatRoughness:.1,reflectivity:.92,envMapIntensity:1.2});
 let rainMode=false;
 const rainCount=420;
 const rainPositions=new Float32Array(rainCount*3);
