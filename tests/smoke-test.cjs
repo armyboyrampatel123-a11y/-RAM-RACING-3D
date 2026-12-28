@@ -109,3 +109,8 @@ assert.match(html, /normalCanvas\.width=128;normalCanvas\.height=128/, 'Terrain 
 assert.match(html, /new THREE\.CanvasTexture\(normalCanvas\)/, 'Procedural normal pixels should become a GPU texture');
 assert.match(html, /normalMap:terrainNormalMap/, 'Terrain material should use its procedural normal map');
 assert.match(html, /normalScale:new THREE\.Vector2\(\.42,\.42\)/, 'Terrain normal strength should stay subtle');
+
+assert.match(html, /roughnessCanvas\.width=128;roughnessCanvas\.height=128/, 'Terrain roughness map should be generated procedurally');
+assert.match(html, /new THREE\.CanvasTexture\(roughnessCanvas\)/, 'Procedural roughness pixels should become a texture');
+assert.match(html, /roughnessMap:terrainRoughnessMap/, 'Terrain material should use the procedural roughness map');
+assert.match(html, /terrainRoughnessMap\.colorSpace=THREE\.NoColorSpace/, 'Roughness data must use a non-color texture space');
