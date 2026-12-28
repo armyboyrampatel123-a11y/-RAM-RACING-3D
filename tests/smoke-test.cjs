@@ -101,6 +101,12 @@ assert.match(html, /function applyEnvironmentReflections\(\)/, 'WebGL-compatible
 assert.match(html, /material\.envMapIntensity=material\.isMeshPhysicalMaterial\?1\.15:\.82/, 'Standard and physical materials should receive controlled environment reflection intensity');
 assert.match(html, /applyEnvironmentReflections\(\);/, 'Environment reflections should be applied to scene materials before the render loop');
 
+assert.match(html, /const headlightGlowMeshes=\[\]/, 'Emissive headlight glow meshes should be created');
+assert.match(html, /const tailGlowMeshes=\[\]/, 'Emissive taillight glow meshes should be created');
+assert.match(html, /THREE\.AdditiveBlending/, 'Light glow meshes should use additive blending');
+assert.match(html, /headlightGlowMeshes\.forEach\(glow=>\{glow\.visible=night/, 'Headlight glow should follow day/night mode');
+assert.match(html, /tailGlowMeshes\.forEach\(glow=>\{glow\.visible=night/, 'Taillight glow should follow day/night mode');
+
 console.log(`RAM RACING 3D quality checks passed: ${requiredIds.length} required UI elements, ${ids.length} unique IDs, core systems, and JavaScript syntax.`);
 
 assert.match(html, /function terrainHash\(x,z\)/, 'Terrain should use deterministic procedural noise');
