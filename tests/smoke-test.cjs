@@ -98,3 +98,9 @@ try {
 }
 
 console.log(`RAM RACING 3D quality checks passed: ${requiredIds.length} required UI elements, ${ids.length} unique IDs, core systems, and JavaScript syntax.`);
+
+assert.match(html, /function terrainHash\(x,z\)/, 'Terrain should use deterministic procedural noise');
+assert.match(html, /function terrainNoise\(x,z\)/, 'Terrain noise should interpolate smoothly between lattice samples');
+assert.match(html, /function terrainHeight\(x,z\)/, 'Terrain height should combine multiple noise scales');
+assert.match(html, /new THREE\.PlaneGeometry\(600,600,120,120\)/, 'Terrain should use a subdivided mesh for procedural height variation');
+assert.match(html, /groundVertices\.setZ\(i,terrainHeight\(x,z\)\)/, 'Procedural terrain heights should be applied to ground vertices');
