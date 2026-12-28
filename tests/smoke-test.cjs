@@ -53,6 +53,8 @@ assert.match(html, /id="rightSignal" aria-label="Toggle right turn signal" aria-
 assert.match(html, /function updateIndicatorAccessibility\(\)/, 'Indicator state changes should update accessible pressed states');
 assert.match(html, /if\(!e\.repeat&&\(e\.key==='q'\|\|e\.key==='Q'\)\)\{indicatorMode=indicatorMode==='left'\?'off':'left';updateIndicatorAccessibility\(\);\}/, 'Q key should toggle left indicator only once per physical press');
 assert.match(html, /if\(!e\.repeat&&\(e\.key==='e'\|\|e\.key==='E'\)\)\{indicatorMode=indicatorMode==='right'\?'off':'right';updateIndicatorAccessibility\(\);\}/, 'E key should toggle right indicator only once per physical press');
+assert.match(html, /if\(\(e\.key==='q'\|\|e\.key==='Q'\)&&indicatorMode==='left'\)\{indicatorMode='off';updateIndicatorAccessibility\(\);\}/, 'Releasing Q should clear left indicator visual and accessible state');
+assert.match(html, /if\(\(e\.key==='e'\|\|e\.key==='E'\)&&indicatorMode==='right'\)\{indicatorMode='off';updateIndicatorAccessibility\(\);\}/, 'Releasing E should clear right indicator visual and accessible state');
 assert.match(html, /left\.classList\.toggle\('active',indicatorMode==='left'\)/, 'Indicator accessibility sync should also update left visual state');
 assert.match(html, /right\.classList\.toggle\('active',indicatorMode==='right'\)/, 'Indicator accessibility sync should also update right visual state');
 assert.match(html, /indicatorMode='off';updateIndicatorAccessibility\(\);}/, 'Pausing should reset indicator visual and accessible states');
