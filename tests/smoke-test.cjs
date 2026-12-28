@@ -65,7 +65,7 @@ assert.match(html, /indicatorMode='off';updateIndicatorAccessibility\(\);}/, 'Pa
 assert.match(html, /updateIndicatorAccessibility\(\);\}\);document\.querySelector\('#rightSignal'\)/, 'Left indicator click should update accessible state');
 assert.match(html, /document\.querySelector\('#cycleBtn'\)\.setAttribute\('aria-pressed',String\(night\)\)/, 'Day/night toggle should expose its active state');
 assert.match(html, /function updateControlVisual\(k\)/, 'Keyboard input should update the matching on-screen control state');
-assert.match(html, /keys\[e\.key\]=true;updateControlVisual\(e\.key\)/, 'Keydown should highlight the corresponding driving control');
+assert.match(html, /keyboardKeys\[e\.key\]=true;syncDrivingKey\(e\.key\);updateControlVisual\(e\.key\)/, 'Keydown should combine keyboard state and highlight the corresponding driving control');
 assert.match(html, /keyboardKeys\[e\.key\]=false;syncDrivingKey\(e\.key\);updateControlVisual\(e\.key\)/, 'Keyup should clear keyboard state while preserving active touch pointers');
 assert.match(html, /button\._rrActivePointers&&button\._rrActivePointers\.size/, 'Keyboard visual feedback should preserve simultaneous touch feedback');
 assert.match(html, /const keys=\{\},keyboardKeys=\{\}/, 'Keyboard-held input should be tracked separately from touch input');
