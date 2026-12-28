@@ -111,6 +111,13 @@ assert.match(html, /tailGlowMeshes\.forEach\(glow=>\{glow\.visible=night/, 'Tail
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'), /\"three\"\s*:\s*\"0\.160\.0\"/, 'Three.js must be pinned as a local production dependency');
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'), /node_modules\/three\/build\/three\.module\.js/, 'Build must copy Three.js into the packaged web assets');
 
+assert.match(html, /const paintNormalMap=new THREE\.CanvasTexture\(paintNormalCanvas\),paintRoughnessMap=new THREE\.CanvasTexture\(paintRoughCanvas\),paintMetalnessMap=new THREE\.CanvasTexture\(paintMetalCanvas\)/, 'Automotive paint should use procedural normal, roughness, and metalness maps');
+assert.match(html, /metalnessMap:paintMetalnessMap/, 'Automotive PBR paint should use a metalness data map');
+assert.match(html, /roughnessMap:paintRoughnessMap/, 'Automotive PBR paint should use a roughness data map');
+assert.match(html, /normalMap:paintNormalMap,normalScale:new THREE\.Vector2\(\.12,\.12\)/, 'Automotive PBR paint should use subtle orange-peel normal detail');
+assert.match(html, /clearcoat:1,clearcoatRoughness:\.1/, 'Automotive paint should retain a clearcoat finish');
+assert.match(html, /map\.colorSpace=THREE\.NoColorSpace/, 'PBR data maps must not be interpreted as color textures');
+
 console.log(`RAM RACING 3D quality checks passed: ${requiredIds.length} required UI elements, ${ids.length} unique IDs, core systems, and JavaScript syntax.`);
 
 assert.match(html, /function terrainHash\(x,z\)/, 'Terrain should use deterministic procedural noise');
