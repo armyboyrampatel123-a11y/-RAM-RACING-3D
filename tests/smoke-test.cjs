@@ -29,6 +29,12 @@ assert.match(html, /webglcontextlost/, 'WebGL context-loss recovery handler is m
 assert.match(html, /webglcontextrestored/, 'WebGL context-restore handler is missing');
 assert.match(html, /addEventListener\('blur',\(\)=>\{if\(running\)pauseRace\(\);\}\)/, 'Game should pause and clear driving inputs when the window loses focus');
 assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is missing');
+assert.match(html, /id="rrLoadingStatus"/, 'Loading screen should expose a status message for startup failures');
+assert.match(html, /window\.addEventListener\("error",fail\)/, 'Startup script errors should be surfaced instead of leaving the loading screen stuck');
+assert.match(html, /window\.addEventListener\("unhandledrejection",fail\)/, 'Module loading failures should be surfaced instead of leaving the loading screen stuck');
+assert.match(html, /setTimeout\(fail,25000\)/, 'A startup watchdog should report a loading failure after 25 seconds');
+assert.match(html, /id="rrLoadingRetry"/, 'Loading failure should provide a retry control');
+assert.match(html, /location\.reload\(\)/, 'Loading retry should reload the game');
 assert.match(html, /activePointers=new Set\(\)/, 'Touch controls should track simultaneous pointers independently');
 assert.match(html, /keys\[k\]=!!keyboardKeys\[k\]\|\|!!\(button&&button\._rrActivePointers&&button\._rrActivePointers\.size\)/, 'A control should combine keyboard state with all active touch pointers');
 assert.match(html, /b\.classList\.add\('active'\)/, 'Pressed touch controls should show visible feedback');
