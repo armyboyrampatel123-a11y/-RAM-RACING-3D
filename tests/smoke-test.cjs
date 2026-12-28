@@ -97,6 +97,10 @@ try {
   fs.rmSync(tempDir, { recursive: true, force: true });
 }
 
+assert.match(html, /function applyEnvironmentReflections\(\)/, 'WebGL-compatible environment reflections should be configured');
+assert.match(html, /material\.envMapIntensity=material\.isMeshPhysicalMaterial\?1\.15:\.82/, 'Standard and physical materials should receive controlled environment reflection intensity');
+assert.match(html, /applyEnvironmentReflections\(\);/, 'Environment reflections should be applied to scene materials before the render loop');
+
 console.log(`RAM RACING 3D quality checks passed: ${requiredIds.length} required UI elements, ${ids.length} unique IDs, core systems, and JavaScript syntax.`);
 
 assert.match(html, /function terrainHash\(x,z\)/, 'Terrain should use deterministic procedural noise');
