@@ -33,7 +33,7 @@ assert.match(html, /rrGraphicsRecovery/, 'Graphics recovery status overlay is mi
 assert.match(html, /id="rrLoadingStatus"/, 'Loading screen should expose a status message for startup failures');
 assert.match(html, /window\.addEventListener\("error",fail\)/, 'Startup script errors should be surfaced instead of leaving the loading screen stuck');
 assert.match(html, /window\.addEventListener\("unhandledrejection",fail\)/, 'Module loading failures should be surfaced instead of leaving the loading screen stuck');
-assert.match(html, /setTimeout\(fail,25000\)/, 'A startup watchdog should report a loading failure after 25 seconds');
+assert.match(html, /setTimeout\(\(\)=>fail\(\{message:"Startup timed out after 25 seconds/, 'A startup watchdog should report a distinct timeout after 25 seconds');
 assert.match(html, /Game startup error: /, 'Startup failures should show a useful error reason instead of a generic internet message');
 assert.match(html, /event\?\.reason\?\.message\|\|event\?\.message/, 'Startup diagnostics should read JavaScript and module rejection messages');
 assert.match(html, /Startup timed out after 25 seconds/, 'Startup timeout should have a distinct diagnostic message');
